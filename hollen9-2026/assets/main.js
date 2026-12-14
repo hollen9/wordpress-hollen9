@@ -1,0 +1,163 @@
+(function () {
+  "use strict";
+
+  /* light / dark toggle (initial value set inline in <head>) */
+  var toggle = document.getElementById("theme-toggle");
+
+  if (toggle) {
+    toggle.addEventListener("click", function () {
+      var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      if (next !== "dark" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("h9-theme", next); } catch (e) {}
+        return;
+      }
+      if (document.querySelector(".h9-stage")) return;
+      var o = document.createElement("div");
+      o.className = "h9-stage";
+      o.setAttribute("aria-hidden", "true");
+      var welcome = location.pathname.indexOf("/en/") === 0
+        ? "Welcome to the world of<br><img class='h9-inline-logo' src='/wp-content/themes/hollen9-2026/assets/ave-mujica-logo.svg' alt='Ave Mujica'>"
+        : location.pathname.indexOf("/ja/") === 0
+          ? "\u3088\u3046\u3053\u305d <img class='h9-inline-logo' src='/wp-content/themes/hollen9-2026/assets/ave-mujica-logo.svg' alt='Ave Mujica'> \u306e\u4e16\u754c\u3078"
+          : "\u6b61\u8fce\u4f86\u5230 <img class='h9-inline-logo' src='/wp-content/themes/hollen9-2026/assets/ave-mujica-logo.svg' alt='Ave Mujica'> \u7684\u4e16\u754c";
+      o.innerHTML =
+        '<div class="h9-curtain l"></div><div class="h9-curtain r"></div>' +
+        '<div class="h9-balance"></div><div class="h9-spotlight"></div>' +
+        '<div class="h9-welcome"><img src="/wp-content/themes/hollen9-2026/assets/moon.svg?v=2" alt="">' +
+        '<div>' + welcome + '</div>' +
+        '</div>';
+      document.body.appendChild(o);
+      /* Curtain closes 0-1.4s over the light page; switch behind it once closed,
+         hold closed for 1s, then open 2.4-4.0s revealing welcome + dark page. */
+      setTimeout(function () {
+        document.documentElement.dataset.theme = "dark";
+        try { localStorage.setItem("h9-theme", "dark"); } catch (e) {}
+      }, 0);
+      setTimeout(function () { o.remove(); }, window.innerWidth <= 920 ? 2300 : 4100);
+    });
+  }
+
+  /* mobile nav */
+  var navToggle = document.getElementById("nav-toggle");
+  var nav = document.getElementById("main-nav");
+  if (navToggle && nav) {
+    navToggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  /* scroll reveal with a gentle stagger */
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && items.length) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry, i) {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = Math.min(i * 70, 350) + "ms";
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* reading progress + back to top */
+  var bar = document.getElementById("h9-progress");
+  var top = document.getElementById("back-top");
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    if (top) top.classList.toggle("show", h.scrollTop > 600);
+  }
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if (top) top.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* logo morph: when the big header logo scrolls away, the nav logo takes over */
+  var header = document.querySelector(".site-header");
+  function logoMorph() {
+    var threshold = header ? header.offsetHeight - 40 : 160;
+    document.body.classList.toggle("nav-stuck", window.scrollY > threshold);
+  }
+  document.addEventListener("scroll", logoMorph, { passive: true });
+  window.addEventListener("resize", logoMorph);
+  logoMorph();
+
+  /* language globe: tap to toggle (hover works on desktop) */
+  var globe = document.querySelector(".lang-globe");
+  if (globe) {
+    globe.addEventListener("click", function (e) {
+      e.stopPropagation();
+      globe.parentElement.classList.toggle("open");
+    });
+    document.addEventListener("click", function () {
+      globe.parentElement.classList.remove("open");
+    });
+  }
+
+  /* mobile submenu: first tap opens, second tap follows the link */
+  document.querySelectorAll(".main-nav > ul > .menu-item-has-children > a").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (window.innerWidth <= 920 && !a.parentElement.classList.contains("open")) {
+        e.preventDefault();
+        document.querySelectorAll(".main-nav li.open").forEach(function (li) { li.classList.remove("open"); });
+        a.parentElement.classList.add("open");var bd=document.querySelector(".h9-backdrop");if(!bd){bd=document.createElement("div");bd.className="h9-backdrop";document.body.appendChild(bd);bd.onclick=function(){document.querySelectorAll(".main-nav li.open").forEach(function(li){li.classList.remove("open")});document.querySelectorAll(".h9-scroll-hint").forEach(function(h){h.style.display="none"});bd.style.display="none";};}bd.style.display="block";window._h9sy=window.scrollY;
+        var bar = document.getElementById("nav-bar");
+        var sub = a.parentElement.querySelector(".sub-menu");
+        if (bar && sub){var b=bar.getBoundingClientRect().bottom;sub.style.top=(b+6)+"px";sub.style.maxHeight=(window.innerHeight-b-18)+"px";var h=sub.querySelector(".h9-scroll-hint");if(!h){h=document.createElement("div");h.className="h9-scroll-hint";h.textContent="⌄ "+(location.pathname.indexOf("/en/")===0?"Scroll down":location.pathname.indexOf("/ja/")===0?"下にスクロール":"往下捲動");document.body.appendChild(h);}var upd=function(){var r=sub.getBoundingClientRect();h.style.left=r.left+"px";h.style.width=r.width+"px";h.style.top=(r.bottom-36)+"px";h.style.display=(sub.scrollHeight-sub.scrollTop-sub.clientHeight>8&&a.parentElement.classList.contains("open"))?"block":"none";};sub.onscroll=upd;setTimeout(upd,50);}
+      }
+    });
+  });
+
+
+  window.addEventListener("scroll",function(){if(window._h9sy!==undefined&&Math.abs(window.scrollY-window._h9sy)>30){document.querySelectorAll(".main-nav li.open").forEach(function(li){li.classList.remove("open")});var bd=document.querySelector(".h9-backdrop");if(bd)bd.style.display="none";document.querySelectorAll(".h9-scroll-hint").forEach(function(h){h.style.display="none"});window._h9sy=undefined;}},{passive:true});
+  /* search widget: one pill, FontAwesome magnifier, no repeated labels */
+  document.querySelectorAll(".wp-block-search, .search-form").forEach(function (form) {
+    form.classList.add("h9-search");
+    var input = form.querySelector("input[type=search], input[type=text]");
+    if (input) {
+      var ph = input.placeholder.replace(/\.\.\.$|…$/, "");
+      input.placeholder = /[\u4e00-\u9fff]/.test(ph) ? ph + "文章…" : ph + " posts…";
+    }
+    var btn = form.querySelector("button, input[type=submit]");
+    if (btn && btn.tagName === "INPUT") {
+      var nb = document.createElement("button");
+      nb.type = "submit"; nb.className = btn.className;
+      btn.replaceWith(nb); btn = nb;
+    }
+    if (btn) {
+      btn.setAttribute("aria-label", "搜尋");
+      btn.innerHTML = '<svg viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>';
+    }
+    var widget = form.closest(".widget");
+    if (widget) {
+      var title = widget.querySelector(".widget-title, h2, h3");
+      if (title && /搜尋|Search|検索/.test(title.textContent)) title.style.display = "none";
+    }
+  });
+
+  /* page-size selector on the home template */
+  var select = document.querySelector(".page-size select");
+  if (select) {
+    select.addEventListener("change", function () {
+      var url = new URL(window.location.href);
+      url.searchParams.set("page_size", this.value);
+      url.searchParams.delete("paged");
+      window.location.href = url.toString();
+    });
+  }
+})();
+
+window.addEventListener("scroll",function(){if(Math.abs(window.scrollY-(window._h9sy||0))>30)document.querySelectorAll(".main-nav li.open").forEach(function(li){li.classList.remove("open")});document.querySelectorAll(".h9-scroll-hint").forEach(function(h){h.style.display="none"});},{passive:true});
+window.addEventListener("touchmove",function(e){if(e.target.closest&&e.target.closest(".sub-menu"))return;if(document.querySelector(".main-nav li.open")&&Math.abs(window.scrollY-(window._h9sy||0))>30)document.querySelectorAll(".main-nav li.open").forEach(function(li){li.classList.remove("open")});document.querySelectorAll(".h9-scroll-hint").forEach(function(h){h.style.display="none"});},{passive:true});
+if(location.pathname.indexOf("/ja/")===0){var m={"主旨":"件名","Name":"名前","Comment or Message":"メッセージ","Submit":"送信","技術詢問":"技術的な質問","Youtube頻道相關":"YouTubeチャンネルについて","外包請求":"外注の依頼","產品詢價":"製品の見積もり","面試邀約":"面接のご案内","法律事務":"法務関連","寄送":"送信"};document.querySelectorAll(".wpforms-field-label,.wpforms-submit,.wpforms-field select option,.wpforms-field-description").forEach(function(e){for(var k in m)if(e.textContent.trim().indexOf(k)===0)e.textContent=m[k];});}
+if(location.pathname.indexOf("/ja/")===0)document.querySelectorAll(".wpforms-field-description").forEach(function(e){if(e.textContent.indexOf("請從中選擇")>=0)e.textContent="メッセージに最も合う件名を選んでください。該当する選択肢がない場合は、SNSアカウントからご連絡ください。";});
+document.querySelectorAll(".h9-bgm-grid").forEach(function(g){var items=[].slice.call(g.children);if(items.length<=4)return;var page=0,per=function(){var cols=Math.max(1,Math.floor((g.clientWidth+14)/124));return cols*2;},pages=Math.ceil(items.length/per()),lang=location.pathname.indexOf("/en/")===0?1:location.pathname.indexOf("/ja/")===0?2:0,T=[["展開全部","收起","上一頁","下一頁"],["Show all","Show less","Prev","Next"],["すべて表示","閉じる","前へ","次へ"]][lang];var bar=document.createElement("div");bar.className="h9-pager";var prev=document.createElement("button"),next=document.createElement("button"),exp=document.createElement("button"),info=document.createElement("span");prev.textContent=T[2];next.textContent=T[3];exp.textContent=T[0];bar.append(prev,info,next,exp);g.after(bar);function show(){g.style.opacity=0;g.style.transform="translateX(12px)";setTimeout(function(){g.style.transition="opacity .25s,transform .25s";g.style.opacity=1;g.style.transform="none";},30);var all=g.classList.contains("expanded");var p=per();pages=Math.ceil(items.length/p);if(page>=pages)page=pages-1;items.forEach(function(it,i){it.style.display=(all||(i>=page*p&&i<page*p+p))?"":"none";});if(!g.dataset.h&&!all)g.dataset.h=g.offsetHeight;g.style.minHeight=all?"":g.dataset.h+"px";info.textContent=(page+1)+" / "+pages;prev.disabled=page===0;next.disabled=page>=pages-1;prev.style.display=next.style.display=info.style.display=all?"none":"";exp.textContent=all?T[1]:T[0];}prev.onclick=function(){page--;show();};next.onclick=function(){page++;show();};exp.onclick=function(){g.classList.toggle("expanded");show();};show();});
+document.querySelectorAll(".h9-tweet-player").forEach(function(p){var bar=document.createElement("div");bar.className="h9-tweet-controls";bar.innerHTML="<button class=h9-pager-btn>←</button><span class=h9-tweet-badge></span><button class=h9-pager-btn>→</button><button class=h9-pager-btn>▶</button>";p.after(bar);var b=bar.querySelectorAll("button");b[0].onclick=function(){p.scrollBy({left:-p.clientWidth,behavior:"smooth"})};[b[0],b[1]].forEach(function(btn,i){var t;btn.addEventListener("pointerdown",function(){t=setInterval(function(){p.scrollBy({left:(i?1:-1)*20})},16)});["pointerup","pointerleave"].forEach(function(ev){btn.addEventListener(ev,function(){clearInterval(t)})})});b[1].onclick=function(){p.scrollBy({left:p.clientWidth,behavior:"smooth"})};var badge=bar.querySelector(".h9-tweet-badge"),timer=null;function upd(){badge.textContent=(Math.round(p.scrollLeft/p.clientWidth)+1)+"/"+p.children.length}upd();p.addEventListener("scroll",upd);b[2].onclick=function(){if(timer){clearInterval(timer);timer=null;b[2].textContent="▶"}else{b[2].textContent="⏸";timer=setInterval(function(){p.scrollBy({left:p.clientWidth,behavior:"smooth"})},2000)}};p.addEventListener("wheel",function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();p.scrollBy({left:e.deltaY})}});});
