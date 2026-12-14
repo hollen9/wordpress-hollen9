@@ -15,6 +15,7 @@
 </div><div style="text-align:center;margin-top:8px"><a href="/zh/about-zh/#contact" onclick="event.preventDefault();if(location.pathname.indexOf('about')>-1){document.querySelector('.wpforms-container').scrollIntoView({behavior:'smooth'})}else{location.href='<?php echo esc_js(h9_text('/zh/about-zh/#contact','/en/about/#contact','/ja/profile-jp/#contact')); ?>'}"><?php echo esc_html(h9_text('Email 聯絡我','Email me','メールで連絡')); ?></a></div><div class="footer-time"><?php echo esc_html(do_shortcode('[hollen9_server_time]')); ?></div>
     </div>
   </div>
+  <div style="text-align:center;margin-top:8px"><button id="h9-click-style-toggle" type="button"></button></div>
   <div class="footer-note">
     <span>© <?php echo esc_html(date('Y')); ?> <?php bloginfo('name'); ?></span>
     <span><?php echo esc_html(h9_text('本站部分英文、日文文章採用生成式 AI 工具翻譯。', 'Some English and Japanese posts are translated with generative AI tools.', '一部の英語・日本語記事は生成AIツールで翻訳されています。')); ?></span>
