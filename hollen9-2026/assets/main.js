@@ -161,3 +161,59 @@ if(location.pathname.indexOf("/ja/")===0){var m={"主旨":"件名","Name":"名�
 if(location.pathname.indexOf("/ja/")===0)document.querySelectorAll(".wpforms-field-description").forEach(function(e){if(e.textContent.indexOf("請從中選擇")>=0)e.textContent="メッセージに最も合う件名を選んでください。該当する選択肢がない場合は、SNSアカウントからご連絡ください。";});
 document.querySelectorAll(".h9-bgm-grid").forEach(function(g){var items=[].slice.call(g.children);if(items.length<=4)return;var page=0,per=function(){var cols=Math.max(1,Math.floor((g.clientWidth+14)/124));return cols*2;},pages=Math.ceil(items.length/per()),lang=location.pathname.indexOf("/en/")===0?1:location.pathname.indexOf("/ja/")===0?2:0,T=[["展開全部","收起","上一頁","下一頁"],["Show all","Show less","Prev","Next"],["すべて表示","閉じる","前へ","次へ"]][lang];var bar=document.createElement("div");bar.className="h9-pager";var prev=document.createElement("button"),next=document.createElement("button"),exp=document.createElement("button"),info=document.createElement("span");prev.textContent=T[2];next.textContent=T[3];exp.textContent=T[0];bar.append(prev,info,next,exp);g.after(bar);function show(){g.style.opacity=0;g.style.transform="translateX(12px)";setTimeout(function(){g.style.transition="opacity .25s,transform .25s";g.style.opacity=1;g.style.transform="none";},30);var all=g.classList.contains("expanded");var p=per();pages=Math.ceil(items.length/p);if(page>=pages)page=pages-1;items.forEach(function(it,i){it.style.display=(all||(i>=page*p&&i<page*p+p))?"":"none";});if(!g.dataset.h&&!all)g.dataset.h=g.offsetHeight;g.style.minHeight=all?"":g.dataset.h+"px";info.textContent=(page+1)+" / "+pages;prev.disabled=page===0;next.disabled=page>=pages-1;prev.style.display=next.style.display=info.style.display=all?"none":"";exp.textContent=all?T[1]:T[0];}prev.onclick=function(){page--;show();};next.onclick=function(){page++;show();};exp.onclick=function(){g.classList.toggle("expanded");show();};show();});
 document.querySelectorAll(".h9-tweet-player").forEach(function(p){var bar=document.createElement("div");bar.className="h9-tweet-controls";bar.innerHTML="<button class=h9-pager-btn>←</button><span class=h9-tweet-badge></span><button class=h9-pager-btn>→</button><button class=h9-pager-btn>▶</button>";p.after(bar);var b=bar.querySelectorAll("button");b[0].onclick=function(){p.scrollBy({left:-p.clientWidth,behavior:"smooth"})};[b[0],b[1]].forEach(function(btn,i){var t;btn.addEventListener("pointerdown",function(){t=setInterval(function(){p.scrollBy({left:(i?1:-1)*20})},16)});["pointerup","pointerleave"].forEach(function(ev){btn.addEventListener(ev,function(){clearInterval(t)})})});b[1].onclick=function(){p.scrollBy({left:p.clientWidth,behavior:"smooth"})};var badge=bar.querySelector(".h9-tweet-badge"),timer=null;function upd(){badge.textContent=(Math.round(p.scrollLeft/p.clientWidth)+1)+"/"+p.children.length}upd();p.addEventListener("scroll",upd);b[2].onclick=function(){if(timer){clearInterval(timer);timer=null;b[2].textContent="▶"}else{b[2].textContent="⏸";timer=setInterval(function(){p.scrollBy({left:p.clientWidth,behavior:"smooth"})},2000)}};p.addEventListener("wheel",function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();p.scrollBy({left:e.deltaY})}});});
+
+/* BanG Dream! band logo click effect: icon (default, pure symbol solid color) / logo (full) */
+(function(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(location.pathname.indexOf("bangdream")===-1){var b0=document.getElementById("h9-click-style-toggle");if(b0)b0.parentElement.style.display="none";return;}
+  var bands=["poppin-party","afterglow","pastel-palettes","roselia","hello-happy-world","morfonica","raise-a-suilen","mygo","ave-mujica","mugendai-mewtype","millsage","ikka-dumb-rock"];
+  var svgBands={"poppin-party":1,"afterglow":1,"pastel-palettes":1,"roselia":1,"hello-happy-world":1,"morfonica":1,"raise-a-suilen":1};
+  function src(b,style){
+    if(style==="logo")return "/wp-content/uploads/2026/12/band-"+b+".png";
+    return svgBands[b]?"/wp-content/themes/hollen9-2026/assets/band-icons/"+b+".svg":"/wp-content/uploads/2026/12/band-icon-"+b+".png";
+  }
+  function style(){try{return localStorage.getItem("h9-click-style")||"icon";}catch(e){return "icon";}}
+  bands.forEach(function(b){["icon","logo"].forEach(function(st){var i=new Image();i.src=src(b,st);});});
+  var last=-1;
+  var down=null;
+  document.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY,t:Date.now()};},{passive:true});
+  document.addEventListener("pointercancel",function(){down=null;},{passive:true});
+  document.addEventListener("pointerup",function(e){
+    if(!down)return;
+    var moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),held=Date.now()-down.t;down=null;
+    if(moved>10||held>400)return;
+    if(e.target.closest&&e.target.closest("#h9-click-style-toggle"))return;
+    var n;do{n=Math.floor(Math.random()*bands.length);}while(n===last);last=n;
+    var st=style();
+    var img=document.createElement("img");
+    img.src=src(bands[n],st);img.alt="";img.className="h9-click-logo"+(st==="icon"?" icon":"");img.setAttribute("aria-hidden","true");
+    img.style.left=e.clientX+"px";img.style.top=e.clientY+"px";
+    img.style.setProperty("--rot",(Math.random()*16-8).toFixed(1)+"deg");
+    document.body.appendChild(img);
+    setTimeout(function(){img.remove();},320);
+    var colors={"poppin-party":"#ff3c6e","afterglow":"#e1323c","pastel-palettes":"#50c8a0","roselia":"#4650b4","hello-happy-world":"#ffbe00","morfonica":"#3caadc","raise-a-suilen":"#00b4aa","mygo":"#328cdc","ave-mujica":"#a01e32","mugendai-mewtype":"#f078b4","millsage":"#78aa5a","ikka-dumb-rock":"#f08228"};
+    for(var i=0;i<10;i++){
+      var star=document.createElement("span");
+      star.className="h9-click-star";star.setAttribute("aria-hidden","true");
+      var ang=(Math.PI*2*i/10)+(Math.random()*.5-.25),dist=26+Math.random()*38;
+      star.style.left=e.clientX+"px";star.style.top=e.clientY+"px";
+      var pastel=["#ffb7d5","#fff3a6","#a8d8ff","#ffc9a3","#d5b8ff"];star.style.background=pastel[i%pastel.length];
+      star.style.setProperty("--dx",(Math.cos(ang)*dist).toFixed(0)+"px");
+      star.style.setProperty("--dy",(Math.sin(ang)*dist).toFixed(0)+"px");
+      star.style.setProperty("--sz",(13+Math.random()*10).toFixed(0)+"px");
+      document.body.appendChild(star);
+      (function(el){setTimeout(function(){el.remove();},550);})(star);
+    }
+  },{passive:true});
+  var btn=document.getElementById("h9-click-style-toggle");
+  if(btn){
+    var lang=location.pathname.indexOf("/en/")===0?1:location.pathname.indexOf("/ja/")===0?2:0;
+    var T=[["點擊特效：純圖案","點擊特效：完整 Logo"],["Click effect: icon","Click effect: full logo"],["クリック演出：アイコン","クリック演出：ロゴ"]][lang];
+    var label=function(){btn.textContent=style()==="logo"?T[1]:T[0];};
+    label();
+    btn.addEventListener("click",function(){
+      try{localStorage.setItem("h9-click-style",style()==="logo"?"icon":"logo");}catch(e){}
+      label();
+    });
+  }
+})();
