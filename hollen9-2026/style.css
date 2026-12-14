@@ -3,7 +3,7 @@ Theme Name: Hollen9 2026
 Author: Hollen9
 Author URI: https://hollen9.com/
 Description: A lively editorial theme for blog.hollen9.com, keeping the original green and indigo palette, with light/dark mode and scroll animations.
-Version: 1.7.0
+Version: 1.9.2
 Text Domain: hollen9-2026
 */
 
@@ -666,3 +666,13 @@ html{scroll-behavior:smooth}.wpforms-container{scroll-margin-top:90px}
 .h9-tweet-foot{margin-top:10px;font-size:.9em}
 .h9-tweet-player{display:flex;overflow-x:auto;scroll-snap-type:none;gap:8px;max-height:420px}.h9-tweet-player>*{flex:0 0 100%;scroll-snap-align:center;object-fit:contain;max-height:420px}
 .h9-tweet-player{scrollbar-width:none}.h9-tweet-player::-webkit-scrollbar{display:none}.h9-tweet-controls{display:flex;gap:6px;justify-content:center;margin-top:6px}.h9-tweet-controls button{border-radius:999px;padding:6px 12px}
+.h9-click-logo{position:fixed;width:150px;max-width:40vw;height:auto;pointer-events:none;z-index:9999;transform:translate(-50%,-50%) scale(.55) rotate(var(--rot,0deg));opacity:.55;animation:h9-click-logo .32s ease-out forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+@keyframes h9-click-logo{0%{transform:translate(-50%,-50%) scale(.55) rotate(var(--rot,0deg));opacity:.55}60%{opacity:.45}100%{transform:translate(-50%,-62%) scale(1.15) rotate(var(--rot,0deg));opacity:0}}
+.h9-click-logo.icon{width:64px;max-width:20vw;opacity:.75}
+#h9-click-style-toggle{background:none;border:1.5px solid var(--line);border-radius:999px;color:var(--ink-soft);padding:4px 12px;cursor:pointer;font:inherit;font-size:.85em}
+.h9-click-star{position:fixed;width:var(--sz,10px);height:var(--sz,10px);pointer-events:none;z-index:9999;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transform:translate(-50%,-50%) scale(.4);opacity:.9;animation:h9-click-star .55s ease-out forwards}
+@keyframes h9-click-star{0%{transform:translate(-50%,-50%) scale(.4) rotate(0deg);opacity:.9}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5) rotate(20deg);opacity:0}}
+@media(max-width:920px){.h9-inline-logo{width:min(420px,58vw)}.h9-welcome>div{letter-spacing:.15em;padding:0 12px;max-width:100vw;box-sizing:border-box}}
+@media(max-width:920px){.h9-inline-logo{width:min(420px,46vw)}.h9-welcome>div{white-space:nowrap;font-size:clamp(16px,4.5vw,40px);letter-spacing:.08em}}
+@media(max-width:920px){.h9-welcome>div{display:flex;align-items:center;justify-content:center;gap:.35em;width:100%}.h9-inline-logo{flex:0 1 auto;min-width:0;width:min(420px,44vw)}}
+@media(max-width:920px){.h9-stage .h9-curtain{top:-12%;height:124%}}
