@@ -334,6 +334,7 @@ add_filter('widget_display_callback', function ($instance, $widget, $args) {
         if ($comments > 0) {
             echo ' · <svg viewBox="0 0 512 512" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z"/></svg> ' . $comments;
         }
+        $h9st=h9_cf_stats(); $h9p=parse_url(get_permalink(),PHP_URL_PATH); if($h9st) echo ' · <svg viewBox="0 0 576 512" width="14" height="14" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"/></svg> '.number_format(h9_post_views(get_the_ID()));
         echo '</span></span></a></li>';
     }
     wp_reset_postdata();
@@ -366,6 +367,7 @@ add_filter('render_block', function ($content, $block) {
         if ($comments > 0) {
             $out .= ' · <svg viewBox="0 0 512 512" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z"/></svg> ' . $comments;
         }
+        $h9st=h9_cf_stats(); $h9p=parse_url(get_permalink(),PHP_URL_PATH); if($h9st) $out .= ' · <svg viewBox="0 0 576 512" width="14" height="14" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"/></svg> '.number_format(h9_post_views(get_the_ID()));
         $out .= '</span></span></a></li>';
     }
     wp_reset_postdata();
@@ -545,3 +547,38 @@ add_shortcode('h9_gphotos', function($a){
  return $h;
 });
 
+
+/* Cloudflare Web Analytics public stats. Token from wp-config H9_CF_TOKEN */
+function h9_cf_stats(){
+ $c=get_transient('h9_cf_stats'); if($c!==false) return $c;
+ if(!defined('H9_CF_TOKEN')||!H9_CF_TOKEN) return null;
+ $acct='e5c4fdc8b9e854a39b11303a2b87cea4'; $site='c358565364c8473a94ec0b5e9ed9829c';
+ $from=gmdate('Y-m-d',time()-30*86400); $today=gmdate('Y-m-d');
+ $q='{viewer{accounts(filter:{accountTag:"'.$acct.'"}){all:rumPageloadEventsAdaptiveGroups(limit:1,filter:{date_geq:"'.$from.'",siteTag:"'.$site.'"}){count sum{visits}} today:rumPageloadEventsAdaptiveGroups(limit:1,filter:{date_geq:"'.$today.'",siteTag:"'.$site.'"}){count sum{visits}} paths:rumPageloadEventsAdaptiveGroups(limit:1000,filter:{date_geq:"'.$from.'",siteTag:"'.$site.'"},orderBy:[count_DESC]){count dimensions{requestPath}}}}}';
+ $r=wp_remote_post('https://api.cloudflare.com/client/v4/graphql',['timeout'=>20,'headers'=>['Authorization'=>'Bearer '.H9_CF_TOKEN,'Content-Type'=>'application/json'],'body'=>wp_json_encode(['query'=>$q])]);
+ if(is_wp_error($r)) return null;
+ $d=json_decode(wp_remote_retrieve_body($r),true);
+ $a=$d['data']['viewer']['accounts'][0]??null; if(!$a) return null;
+ $paths=[]; foreach($a['paths']??[] as $p){ $paths[$p['dimensions']['requestPath']]=$p['count']; }
+ $out=['views'=>$a['all'][0]['count']??0,'visits'=>$a['all'][0]['sum']['visits']??0,'today_views'=>$a['today'][0]['count']??0,'today_visits'=>$a['today'][0]['sum']['visits']??0,'paths'=>$paths];
+ set_transient('h9_cf_stats',$out,6*HOUR_IN_SECONDS); return $out;
+}
+function h9_post_views($id){ if(function_exists('wpp_get_views')){ $v=wpp_get_views($id); if(is_numeric($v)) return (int)$v; } $s=h9_cf_stats(); $path=parse_url(get_permalink($id),PHP_URL_PATH); return $s['paths'][$path]??0; }
+function h9_total_views(){ global $wpdb; $t=$wpdb->prefix.'popularpostsdata'; if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$t))){ return (int)$wpdb->get_var("SELECT SUM(pageviews) FROM $t"); } $s=h9_cf_stats(); return $s['views']??0; }
+function h9_visitors_html(){
+ $s=h9_cf_stats(); if(!$s) return '';
+ return '<div class="h9-visitors">'.h9_text('總瀏覽','Total views','総閲覧数').' <strong>'.number_format(h9_total_views()).'</strong> · '.h9_text('近 30 天訪客','Visitors (30 days)','過去30日の訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日訪客','Today','今日').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div style="font-size:.78em;color:var(--ink-soft);opacity:.75;margin-top:4px">'.h9_text('瀏覽數為累計，訪客為近 30 天估計','Views are cumulative; visitors are a 30-day estimate','閲覧数は累計、訪問者は過去30日の推定').'</div>'.'</div>';
+}
+add_shortcode('h9_visitors',function(){ return h9_visitors_html(); });
+add_action('wp_footer',function(){ $h=h9_visitors_html(); if($h) echo '<div style="text-align:center;padding:8px">'.$h.'</div>'; });
+add_action('wp_dashboard_setup',function(){
+ wp_add_dashboard_widget('h9_visitors_widget','Hollen9 訪客統計（三語分開）',function(){
+  $s=h9_cf_stats(); if(!$s){ echo '尚無資料'; return; }
+  $lang=['zh'=>0,'en'=>0,'ja'=>0,'other'=>0];
+  foreach($s['paths'] as $p=>$n){ if(preg_match('#^/(zh|en|ja)(/|$)#',$p,$m)) $lang[$m[1]]+=$n; else $lang['other']+=$n; }
+  echo '<table style="width:100%"><tr><th align="left">語言</th><th align="right">近30天瀏覽</th></tr>';
+  foreach(['zh'=>'中文','en'=>'English','ja'=>'日本語','other'=>'其他'] as $k=>$label) echo '<tr><td>'.$label.'</td><td align="right">'.number_format($lang[$k]).'</td></tr>';
+  echo '<tr><td><strong>總計（公開顯示）</strong></td><td align="right"><strong>'.number_format(h9_total_views()).'</strong></td></tr></table>';
+  echo '<p>近30天訪客 '.number_format(h9_total_views()).' · 今日訪客 '.number_format($s['today_visits']).'（Cloudflare Web Analytics，抽樣估計）</p>';
+ });
+});
