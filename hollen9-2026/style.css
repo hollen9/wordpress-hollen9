@@ -3,7 +3,7 @@ Theme Name: Hollen9 2026
 Author: Hollen9
 Author URI: https://hollen9.com/
 Description: A lively editorial theme for blog.hollen9.com, keeping the original green and indigo palette, with light/dark mode and scroll animations.
-Version: 1.9.2
+Version: 1.9.3
 Text Domain: hollen9-2026
 */
 
@@ -676,3 +676,4 @@ html{scroll-behavior:smooth}.wpforms-container{scroll-margin-top:90px}
 @media(max-width:920px){.h9-inline-logo{width:min(420px,46vw)}.h9-welcome>div{white-space:nowrap;font-size:clamp(16px,4.5vw,40px);letter-spacing:.08em}}
 @media(max-width:920px){.h9-welcome>div{display:flex;align-items:center;justify-content:center;gap:.35em;width:100%}.h9-inline-logo{flex:0 1 auto;min-width:0;width:min(420px,44vw)}}
 @media(max-width:920px){.h9-stage .h9-curtain{top:-12%;height:124%}}
+@media(max-width:920px){@keyframes h9curtain-l{0%{width:0;opacity:0}35%,60%{width:60%;opacity:1;transform:none}100%{width:0;opacity:0}}@keyframes h9curtain-r{0%{width:0;opacity:0}35%,60%{width:60%;opacity:1;transform:none}100%{width:0;opacity:0}}@keyframes h9bal-stage{0%,60%{height:15%;opacity:1}100%{height:0;opacity:0}}}
