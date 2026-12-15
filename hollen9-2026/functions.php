@@ -380,13 +380,16 @@ add_filter('render_block', function ($content, $block) {
         return $content;
     }
     $number = !empty($block['attrs']['commentsToShow']) ? (int) $block['attrs']['commentsToShow'] : 5;
-    $comments = get_comments(array('number' => $number, 'status' => 'approve', 'post_status' => 'publish'));
+    $comments = get_comments(array('number' => $number, 'status' => 'approve', 'post_status' => 'publish', 'lang' => ''));
     $out = '<ul class="h9-comments">';
     foreach ($comments as $c) {
+        $parent = $c->comment_parent ? get_comment($c->comment_parent) : null;
         $out .= '<li><a class="h9-comment-item" href="' . esc_url(get_comment_link($c)) . '">'
             . get_avatar($c, 36, '', '', array('class' => 'h9-comment-avatar'))
-            . '<span class="h9-comment-body"><span class="h9-comment-author">' . esc_html($c->comment_author) . '</span>'
-            . '<span class="h9-comment-post">' . esc_html(get_the_title($c->comment_post_ID)) . '</span></span></a></li>';
+            . '<span class="h9-comment-body"><span class="h9-comment-author">' . esc_html($c->comment_author) . ' <span class="h9-comment-date">' . esc_html(get_comment_date('Y-m-d H:i', $c)) . '</span></span>'
+            . ($parent ? '<span class="h9-comment-reply">↪ ' . esc_html(h9_text('回覆 ', 'Replied to ', '返信先：')) . esc_html($parent->comment_author) . '</span>' : '')
+            . '<span class="h9-comment-text">' . esc_html(mb_strimwidth(wp_strip_all_tags($c->comment_content), 0, 90, '…')) . '</span>'
+            . '<span class="h9-comment-post">' . esc_html(mb_strimwidth(get_the_title($c->comment_post_ID), 0, 24, '…')) . '</span></span></a></li>';
     }
     return $out . '</ul>';
 }, 10, 2);
@@ -550,24 +553,26 @@ add_shortcode('h9_gphotos', function($a){
 
 /* Cloudflare Web Analytics public stats. Token from wp-config H9_CF_TOKEN */
 function h9_cf_stats(){
- $c=get_transient('h9_cf_stats'); if($c!==false) return $c;
+ $c=get_transient('h9_cf_stats2'); if($c!==false) return $c;
  if(!defined('H9_CF_TOKEN')||!H9_CF_TOKEN) return null;
  $acct='e5c4fdc8b9e854a39b11303a2b87cea4'; $site='c358565364c8473a94ec0b5e9ed9829c';
  $from=gmdate('Y-m-d',time()-30*86400); $today=gmdate('Y-m-d');
- $q='{viewer{accounts(filter:{accountTag:"'.$acct.'"}){all:rumPageloadEventsAdaptiveGroups(limit:1,filter:{date_geq:"'.$from.'",siteTag:"'.$site.'"}){count sum{visits}} today:rumPageloadEventsAdaptiveGroups(limit:1,filter:{date_geq:"'.$today.'",siteTag:"'.$site.'"}){count sum{visits}} paths:rumPageloadEventsAdaptiveGroups(limit:1000,filter:{date_geq:"'.$from.'",siteTag:"'.$site.'"},orderBy:[count_DESC]){count dimensions{requestPath}}}}}';
+ $q='{viewer{accounts(filter:{accountTag:"'.$acct.'"}){all:rumPageloadEventsAdaptiveGroups(limit:1,filter:{date_geq:"'.$from.'",siteTag:"'.$site.'"}){count sum{visits}} today:rumPageloadEventsAdaptiveGroups(limit:1,filter:{date_geq:"'.$today.'",siteTag:"'.$site.'"}){count sum{visits}} paths:rumPageloadEventsAdaptiveGroups(limit:1000,filter:{date_geq:"'.$from.'",siteTag:"'.$site.'"},orderBy:[count_DESC]){count sum{visits} dimensions{requestPath}} todaypaths:rumPageloadEventsAdaptiveGroups(limit:1000,filter:{date_geq:"'.$today.'",siteTag:"'.$site.'"}){count sum{visits} dimensions{requestPath}}}}}';
  $r=wp_remote_post('https://api.cloudflare.com/client/v4/graphql',['timeout'=>20,'headers'=>['Authorization'=>'Bearer '.H9_CF_TOKEN,'Content-Type'=>'application/json'],'body'=>wp_json_encode(['query'=>$q])]);
  if(is_wp_error($r)) return null;
  $d=json_decode(wp_remote_retrieve_body($r),true);
  $a=$d['data']['viewer']['accounts'][0]??null; if(!$a) return null;
- $paths=[]; foreach($a['paths']??[] as $p){ $paths[$p['dimensions']['requestPath']]=$p['count']; }
- $out=['views'=>$a['all'][0]['count']??0,'visits'=>$a['all'][0]['sum']['visits']??0,'today_views'=>$a['today'][0]['count']??0,'today_visits'=>$a['today'][0]['sum']['visits']??0,'paths'=>$paths];
- set_transient('h9_cf_stats',$out,6*HOUR_IN_SECONDS); return $out;
+ $paths=[]; $home=['/','/zh/','/en/','/ja/','/en','/zh','/ja']; $hv=0; $hviews=0;
+ foreach($a['paths']??[] as $p){ $paths[$p['dimensions']['requestPath']]=$p['count']; if(in_array($p['dimensions']['requestPath'],$home,true)){ $hv+=$p['sum']['visits']??0; $hviews+=$p['count']; } }
+ $thv=0; $thviews=0; foreach($a['todaypaths']??[] as $p){ if(in_array($p['dimensions']['requestPath'],$home,true)){ $thv+=$p['sum']['visits']??0; $thviews+=$p['count']; } }
+ $out=['views'=>max(0,($a['all'][0]['count']??0)-$hviews),'visits'=>max(0,($a['all'][0]['sum']['visits']??0)-$hv),'today_views'=>max(0,($a['today'][0]['count']??0)-$thviews),'today_visits'=>max(0,($a['today'][0]['sum']['visits']??0)-$thv),'paths'=>$paths];
+ set_transient('h9_cf_stats2',$out,6*HOUR_IN_SECONDS); return $out;
 }
-function h9_post_views($id){ if(function_exists('wpp_get_views')){ $v=wpp_get_views($id); if(is_numeric($v)) return (int)$v; } $s=h9_cf_stats(); $path=parse_url(get_permalink($id),PHP_URL_PATH); return $s['paths'][$path]??0; }
+function h9_post_views($id){ if(function_exists('wpp_get_views')){ $ids=[$id]; if(function_exists('pll_get_post_translations')){ $tr=pll_get_post_translations($id); if($tr && isset($tr['zh'])) $ids=[$tr['zh']]; } $sum=0; foreach(array_unique($ids) as $i){ $v=wpp_get_views($i,'all',false,false); if(is_numeric($v)) $sum+=(int)$v; } return $sum; } $s=h9_cf_stats(); $path=parse_url(get_permalink($id),PHP_URL_PATH); return $s['paths'][$path]??0; }
 function h9_total_views(){ global $wpdb; $t=$wpdb->prefix.'popularpostsdata'; if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$t))){ return (int)$wpdb->get_var("SELECT SUM(pageviews) FROM $t"); } $s=h9_cf_stats(); return $s['views']??0; }
 function h9_visitors_html(){
  $s=h9_cf_stats(); if(!$s) return '';
- return '<div class="h9-visitors">'.h9_text('總瀏覽','Total views','総閲覧数').' <strong>'.number_format(h9_total_views()).'</strong> · '.h9_text('近 30 天訪客','Visitors (30 days)','過去30日の訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日訪客','Today','今日').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div style="font-size:.78em;color:var(--ink-soft);opacity:.75;margin-top:4px">'.h9_text('瀏覽數為累計，訪客為近 30 天估計','Views are cumulative; visitors are a 30-day estimate','閲覧数は累計、訪問者は過去30日の推定').'</div>'.'</div>';
+ return '<div class="h9-visitors">'.h9_text('近 30 天瀏覽','Views (30 days)','過去30日の閲覧').' <strong>'.number_format($s['views']).'</strong> · '.h9_text('近 30 天訪客','Visitors (30 days)','過去30日の訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日訪客','Today','今日').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div style="font-size:.78em;color:var(--ink-soft);opacity:.75;margin-top:4px">'.h9_text('各篇瀏覽為 WordPress Popular Posts 累計（含爬蟲）；全站瀏覽與訪客為 Cloudflare Web Analytics 近 30 天抽樣估計，已扣除只看首頁的流量（多為爬蟲），只計執行 JS 的瀏覽器，每 6 小時更新','Per-post views are WordPress Popular Posts cumulative counts (crawlers included); site views and visitors are Cloudflare Web Analytics 30-day sampled estimates excluding homepage-only traffic (mostly crawlers), JS-capable browsers only, updated every 6 hours','記事別閲覧数は WordPress Popular Posts の累計（クローラー含む）。サイト閲覧数と訪問者は Cloudflare Web Analytics 過去30日のサンプリング推定で、トップページのみのアクセス（多くはクローラー）を除外。JS実行ブラウザのみ、6時間ごとに更新').'</div>'.'</div>';
 }
 add_shortcode('h9_visitors',function(){ return h9_visitors_html(); });
 add_action('wp_footer',function(){ $h=h9_visitors_html(); if($h) echo '<div style="text-align:center;padding:8px">'.$h.'</div>'; });
@@ -575,10 +580,102 @@ add_action('wp_dashboard_setup',function(){
  wp_add_dashboard_widget('h9_visitors_widget','Hollen9 訪客統計（三語分開）',function(){
   $s=h9_cf_stats(); if(!$s){ echo '尚無資料'; return; }
   $lang=['zh'=>0,'en'=>0,'ja'=>0,'other'=>0];
-  foreach($s['paths'] as $p=>$n){ if(preg_match('#^/(zh|en|ja)(/|$)#',$p,$m)) $lang[$m[1]]+=$n; else $lang['other']+=$n; }
-  echo '<table style="width:100%"><tr><th align="left">語言</th><th align="right">近30天瀏覽</th></tr>';
+  $home=['/','/zh/','/en/','/ja/','/en','/zh','/ja'];
+  foreach($s['paths'] as $p=>$n){ if(in_array($p,$home,true)) continue; if(preg_match('#^/(zh|en|ja)(/|$)#',$p,$m)) $lang[$m[1]]+=$n; else $lang['other']+=$n; }
+  echo '<table style="width:100%"><tr><th align="left">語言</th><th align="right">近30天瀏覽（已扣除首頁）</th></tr>';
   foreach(['zh'=>'中文','en'=>'English','ja'=>'日本語','other'=>'其他'] as $k=>$label) echo '<tr><td>'.$label.'</td><td align="right">'.number_format($lang[$k]).'</td></tr>';
-  echo '<tr><td><strong>總計（公開顯示）</strong></td><td align="right"><strong>'.number_format(h9_total_views()).'</strong></td></tr></table>';
-  echo '<p>近30天訪客 '.number_format(h9_total_views()).' · 今日訪客 '.number_format($s['today_visits']).'（Cloudflare Web Analytics，抽樣估計）</p>';
+  echo '<tr><td><strong>總計（公開顯示）</strong></td><td align="right"><strong>'.number_format($s['views']).'</strong></td></tr></table>';
+  echo '<p>近30天訪客 '.number_format($s['visits']).' · 今日訪客 '.number_format($s['today_visits']).'（Cloudflare Web Analytics，抽樣估計，已扣除只看首頁的流量）</p>';
  });
+});
+
+
+/* Shared comments across translations: show all languages' comments on each version. */
+add_filter('comments_array', function ($comments, $post_id) { if (function_exists('h9_core_opt') && !h9_core_opt('shared_comments')) return $comments;
+    if (!function_exists('pll_get_post_translations')) return $comments;
+    $tr = pll_get_post_translations($post_id);
+    if (!$tr || count($tr) < 2) return $comments;
+    $all = get_comments(array('post__in' => array_values($tr), 'status' => 'approve', 'lang' => '', 'orderby' => 'comment_date', 'order' => 'ASC'));
+    return $all ?: $comments;
+}, 10, 2);
+add_filter('get_comments_number', function ($count, $post_id) {
+    if (!function_exists('pll_get_post_translations')) return $count;
+    $tr = pll_get_post_translations($post_id);
+    if (!$tr || count($tr) < 2) return $count;
+    return count(get_comments(array('post__in' => array_values($tr), 'status' => 'approve', 'lang' => '', 'fields' => 'ids')));
+}, 10, 2);
+add_filter('wp_speculation_rules_configuration', function ($config) {
+    if (is_array($config)) { $config['mode'] = 'prefetch'; $config['eagerness'] = 'conservative'; }
+    return $config;
+});
+/* Count each view once on the zh version; display sum stays correct. */
+add_filter('rest_pre_dispatch', function ($result, $server, $request) {
+    if (preg_match('#^/wordpress-popular-posts/v2/views/(\d+)#', $request->get_route(), $m)) {
+        $gid = $m[1]; if (function_exists('pll_get_post_translations')) { $tr = pll_get_post_translations((int)$m[1]); if ($tr && isset($tr['zh'])) $gid = $tr['zh']; }
+        $key = 'h9_view_' . md5(($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '') . '|' . $gid);
+        if ((function_exists('h9_core_opt') ? (float)h9_core_opt('dedupe_hours') : 1) > 0 && get_transient($key)) return new WP_REST_Response(null, 200);
+        $h = function_exists('h9_core_opt') ? (float)h9_core_opt('dedupe_hours') : 1; if ($h > 0) set_transient($key, 1, (int)($h * HOUR_IN_SECONDS));
+    }
+    if (preg_match('#^/wordpress-popular-posts/v2/views/(\d+)#', $request->get_route(), $m) && function_exists('pll_get_post_translations')) {
+        $tr = pll_get_post_translations((int)$m[1]);
+        if ($tr && isset($tr['zh']) && (int)$tr['zh'] !== (int)$m[1]) {
+            $request->set_route('/wordpress-popular-posts/v2/views/' . (int)$tr['zh']);
+        }
+    }
+    return $result;
+}, 10, 3);
+add_filter('wpp_update_views_count_value', function () { return 1; });
+add_action('wp_footer', function () {
+    if (!is_singular()) return;
+    $id = get_queried_object_id();
+    if (function_exists('pll_get_post_translations')) { $tr = pll_get_post_translations($id); if ($tr && isset($tr['zh'])) $id = $tr['zh']; }
+    echo '<script>window.h9PostKey=' . (int)$id . ';</script>';
+}, 4);
+
+/* Archives: interactive vertical timeline with post-count bars. */
+add_filter('render_block', function ($content, $block) {
+    if (($block['blockName'] ?? '') !== 'core/archives') return $content;
+    global $wpdb;
+    $lang = function_exists('pll_current_language') ? pll_current_language() : 'zh';
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT YEAR(p.post_date) y, MONTH(p.post_date) m, COUNT(*) c FROM $wpdb->posts p JOIN $wpdb->term_relationships tr ON tr.object_id=p.ID JOIN $wpdb->term_taxonomy tt ON tt.term_taxonomy_id=tr.term_taxonomy_id JOIN $wpdb->terms t ON t.term_id=tt.term_id WHERE p.post_status='publish' AND p.post_type='post' AND tt.taxonomy='language' AND t.slug=%s GROUP BY y,m ORDER BY y DESC,m DESC", $lang));
+    // filter by language via pll
+    $out = '<div class="h9-timeline">';
+    $max = 1; foreach ($rows as $r) $max = max($max, (int)$r->c);
+    $curY = null;
+    foreach ($rows as $r) {
+        if ($r->y !== $curY) { $curY = $r->y; $out .= '<div class="h9-tl-year">' . esc_html($curY) . '</div>'; }
+        $url = get_month_link($r->y, $r->m);
+        if (function_exists('pll_home_url')) $url = str_replace(home_url('/'), pll_home_url($lang), $url);
+        $label = date_i18n('F', mktime(0,0,0,$r->m,1));
+        $w = round($r->c / $max * 100);
+        $out .= '<a class="h9-tl-item" href="' . esc_url($url) . '"><span class="h9-tl-dot"></span><span class="h9-tl-month">' . esc_html($label) . '</span><span class="h9-tl-bar"><span style="width:' . $w . '%"></span></span><span class="h9-tl-count">' . (int)$r->c . '</span></a>';
+    }
+    return $out . '</div>';
+}, 10, 2);
+
+/* Sidebar order: recent comments before recent posts (server-side swap in group block). */
+add_filter('render_block', function ($content, $block) {
+    if (($block['blockName'] ?? '') !== 'core/group') return $content;
+    foreach (array(array('近期文章','近期留言'),array('Recent Posts','Recent comments'),array('最近の記事','最近のコメント')) as $pair) {
+        $p1 = strpos($content, $pair[0]); $p2 = strpos($content, $pair[1]);
+        if ($p1 === false || $p2 === false || $p2 < $p1) continue;
+        $h1 = strrpos(substr($content,0,$p1), '<h2'); $h2 = strrpos(substr($content,0,$p2), '<h2');
+        $end = strpos($content, '<h2', $p2);
+        if ($h1===false||$h2===false||$end===false) continue;
+        $posts = substr($content,$h1,$h2-$h1); $comments = substr($content,$h2,$end-$h2);
+        $content = substr($content,0,$h1) . $comments . $posts . substr($content,$end);
+    }
+    return $content;
+}, 999, 2);
+add_action('template_redirect', function () {
+    ob_start(function ($html) {
+        foreach (array(array('近期文章','近期留言'),array('Recent Posts','Recent comments'),array('最近の記事','最近のコメント')) as $pair) {
+            $p1=strpos($html,$pair[0]); $p2=strpos($html,$pair[1]);
+            if($p1===false||$p2===false||$p2<$p1) continue;
+            $h1=strrpos(substr($html,0,$p1),'<h2'); $h2=strrpos(substr($html,0,$p2),'<h2'); $end=strpos($html,'<h2',$p2);
+            if($h1===false||$h2===false||$end===false) continue;
+            $html=substr($html,0,$h1).substr($html,$h2,$end-$h2).substr($html,$h1,$h2-$h1).substr($html,$end);
+        }
+        return $html;
+    });
 });
