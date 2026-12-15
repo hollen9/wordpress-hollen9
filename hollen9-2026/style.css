@@ -3,7 +3,7 @@ Theme Name: Hollen9 2026
 Author: Hollen9
 Author URI: https://hollen9.com/
 Description: A lively editorial theme for blog.hollen9.com, keeping the original green and indigo palette, with light/dark mode and scroll animations.
-Version: 2.0.6
+Version: 2.2.5
 Text Domain: hollen9-2026
 */
 
@@ -679,3 +679,49 @@ html{scroll-behavior:smooth}.wpforms-container{scroll-margin-top:90px}
 @media(max-width:920px){@keyframes h9curtain-l{0%{width:0;opacity:0}35%,60%{width:60%;opacity:1;transform:none}100%{width:0;opacity:0}}@keyframes h9curtain-r{0%{width:0;opacity:0}35%,60%{width:60%;opacity:1;transform:none}100%{width:0;opacity:0}}@keyframes h9bal-stage{0%,60%{height:15%;opacity:1}100%{height:0;opacity:0}}}
 .h9-like-stats{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:0 0 18px;box-shadow:var(--shadow)}.h9-like-stats ul{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:8px 0 0;padding:0}
 @media(max-width:920px){.h9-visitors{padding:0 56px}}
+
+.h9-comment-text{display:block;font-size:.92em;opacity:.9}
+.h9-comment-post{display:block;font-size:.8em;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.h9-comment-date{font-size:.78em;opacity:.55;font-weight:400}
+
+.h9-comment-reply{display:block;font-size:.82em;opacity:.6;border-left:3px solid var(--line);padding-left:6px;margin:2px 0}
+.h9-timeline{position:relative;padding-left:18px}
+.h9-timeline:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.h9-tl-year{font-weight:700;margin:12px 0 4px;font-size:1.05em}
+.h9-tl-item{display:flex;align-items:center;gap:8px;padding:3px 0;color:inherit;text-decoration:none;position:relative}
+.h9-tl-dot{position:absolute;left:-17px;width:8px;height:8px;border-radius:50%;background:var(--paper);border:2px solid #98CE92;flex:none}
+.h9-tl-item:hover .h9-tl-dot{background:#98CE92}
+.h9-tl-month{min-width:86px}
+.h9-tl-bar{flex:1;height:8px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:4px;overflow:hidden}
+.h9-tl-bar span{display:block;height:100%;background:#98CE92;border-radius:4px;transition:width .4s}
+.h9-tl-item:hover .h9-tl-bar span{background:#6faf66}
+.h9-tl-count{font-size:.85em;opacity:.65;min-width:20px;text-align:right}
+.h9-tl-item{border-radius:8px;padding:3px 8px;margin-left:-8px;transition:background .25s,box-shadow .25s}
+.h9-tl-item:hover{background:radial-gradient(ellipse at 20% 50%,rgba(152,206,146,.35),transparent 70%);box-shadow:0 0 18px rgba(152,206,146,.45);text-decoration:none}
+.h9-tl-item:hover .h9-tl-month{font-weight:700}
+.h9-tl-dot{transition:box-shadow .25s,background .25s}
+.h9-tl-item:hover .h9-tl-dot{box-shadow:0 0 10px 3px rgba(152,206,146,.8)}
+.h9-recent-item,.h9-comment-item{border-radius:8px;transition:background .25s,box-shadow .25s}
+.h9-recent-item:hover,.h9-comment-item:hover{background:radial-gradient(ellipse at 20% 50%,rgba(152,206,146,.35),transparent 70%);box-shadow:0 0 18px rgba(152,206,146,.45);text-decoration:none}
+.h9-tl-item:hover,.h9-recent-item:hover,.h9-comment-item:hover{background:color-mix(in srgb,#98CE92 14%,transparent);box-shadow:none}
+.h9-tl-item:hover .h9-tl-dot{box-shadow:none;background:#98CE92}
+.h9-tl-item,.h9-recent-item,.h9-comment-item{padding:6px 10px;margin:2px -6px}
+.h9-tl-item,.h9-recent-item,.h9-comment-item{padding:3px 8px;margin:0 -8px}
+.h9-tl-item:hover,.h9-recent-item:hover,.h9-comment-item:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,#98CE92 45%,transparent)}
+.h9-comment-text,.h9-comment-post{overflow-wrap:anywhere;word-break:break-word}
+aside .widget, .sidebar .widget{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+@keyframes h9-float-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+aside .widget{animation:h9-float-in .5s ease both}
+aside .widget:nth-child(2){animation-delay:.08s}aside .widget:nth-child(3){animation-delay:.16s}aside .widget:nth-child(4){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){aside .widget{animation:none}}
+aside .widget h2{margin-top:20px}aside .widget h2:first-child{margin-top:0}
+.h9-timeline{padding-left:18px}.h9-tl-item{margin-left:0;padding-left:8px}.h9-tl-dot{left:-17px}
+.h9-tl-dot{left:-15px}
+.h9-tl-dot{width:6px;height:6px;left:-17px;box-sizing:content-box}
+.h9-island{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 12%,transparent);animation:h9-float-in .5s ease both}
+.h9-island:nth-child(2){animation-delay:.08s}.h9-island:nth-child(3){animation-delay:.16s}.h9-island:nth-child(4){animation-delay:.24s}
+aside .widget:has(.h9-island){background:none;border:none;box-shadow:none;padding:0}
+.h9-island{animation:none;opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.h9-island.h9-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.h9-island{opacity:1;transform:none;transition:none}}
