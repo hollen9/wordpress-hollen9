@@ -50,7 +50,7 @@
       ?>
       <ul class="lang-inline">
         <?php foreach ($h9_langs as $h9_l) : ?>
-        <li class="<?php echo !empty($h9_l['current_lang']) ? 'current-lang' : ''; ?>"><a href="<?php echo esc_url($h9_l['url']); ?>" hreflang="<?php echo esc_attr($h9_l['slug']); ?>"><img class="lang-flag" src="<?php echo esc_attr($h9_flags[$h9_l['slug']] ?? ''); ?>" alt="" width="20" height="15"><?php echo esc_html($h9_l['name']); ?></a></li>
+        <li class="<?php echo !empty($h9_l['current_lang']) ? 'current-lang' : ''; ?>"><a href="<?php echo esc_url($h9_l['url']); ?>" hreflang="<?php echo esc_attr($h9_l['slug']); ?>"><img class="lang-flag" src="<?php echo esc_attr($h9_flags[$h9_l['slug']] ?? ''); ?>" alt="" width="20" height="15"><?php echo esc_html($h9_l['slug'] === 'zh' ? '台灣國語' : $h9_l['name']); ?></a></li>
         <?php endforeach; ?>
       </ul>
       <div class="lang-dropdown">
@@ -59,7 +59,7 @@
         </button>
         <ul class="lang-menu">
           <?php foreach ($h9_langs as $h9_l) : ?>
-          <li class="<?php echo !empty($h9_l['current_lang']) ? 'current-lang' : ''; ?>"><a href="<?php echo esc_url($h9_l['url']); ?>" hreflang="<?php echo esc_attr($h9_l['slug']); ?>"><img class="lang-flag" src="<?php echo esc_attr($h9_flags[$h9_l['slug']] ?? ''); ?>" alt="" width="20" height="15"><?php echo esc_html($h9_l['name']); ?></a></li>
+          <li class="<?php echo !empty($h9_l['current_lang']) ? 'current-lang' : ''; ?>"><a href="<?php echo esc_url($h9_l['url']); ?>" hreflang="<?php echo esc_attr($h9_l['slug']); ?>"><img class="lang-flag" src="<?php echo esc_attr($h9_flags[$h9_l['slug']] ?? ''); ?>" alt="" width="20" height="15"><?php echo esc_html($h9_l['slug'] === 'zh' ? '台灣國語' : $h9_l['name']); ?></a></li>
           <?php endforeach; ?>
         </ul>
       </div>
