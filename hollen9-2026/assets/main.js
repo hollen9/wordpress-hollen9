@@ -165,14 +165,16 @@ document.querySelectorAll(".h9-tweet-player").forEach(function(p){var bar=docume
 /* BanG Dream! band logo click effect: icon (default, pure symbol solid color) / logo (full) */
 (function(){
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  if(location.pathname.indexOf("bangdream")===-1){var b0=document.getElementById("h9-click-style-toggle");if(b0)b0.parentElement.style.display="none";return;}
-  var bands=["poppin-party","afterglow","pastel-palettes","roselia","hello-happy-world","morfonica","raise-a-suilen","mygo","ave-mujica","mugendai-mewtype","millsage","ikka-dumb-rock"];
+  var tb=window.h9Toybox||{enabled:1,scope:"bangdream",style:"icon",particles:1};
+  var allowed=!!tb.enabled&&(tb.scope==="all"||(tb.scope==="custom"?(tb.custom||"").split(",").some(function(k){return k.trim()&&location.pathname.indexOf(k.trim())>-1;}):location.pathname.indexOf("bangdream")>-1));
+  if(!allowed){var b0=document.getElementById("h9-click-style-toggle");if(b0)b0.parentElement.style.display="none";return;}
+  var bands=(tb.bands&&tb.bands.length?tb.bands:["poppin-party","afterglow","pastel-palettes","roselia","hello-happy-world","morfonica","raise-a-suilen","mygo","ave-mujica","mugendai-mewtype","millsage","ikka-dumb-rock"]);
   var svgBands={"poppin-party":1,"afterglow":1,"pastel-palettes":1,"roselia":1,"hello-happy-world":1,"morfonica":1,"raise-a-suilen":1};
   function src(b,style){
     if(style==="logo")return "/wp-content/uploads/2026/12/band-"+b+".png";
     return svgBands[b]?"/wp-content/themes/hollen9-2026/assets/band-icons/"+b+".svg":"/wp-content/uploads/2026/12/band-icon-"+b+".png";
   }
-  function style(){try{return localStorage.getItem("h9-click-style")||"icon";}catch(e){return "icon";}}
+  function style(){if(tb.style==="both")return Math.random()<.5?"icon":"logo";try{return localStorage.getItem("h9-click-style")||tb.style||"icon";}catch(e){return tb.style||"icon";}}
   bands.forEach(function(b){["icon","logo"].forEach(function(st){var i=new Image();i.src=src(b,st);});});
   var last=-1;
   var down=null;
@@ -192,7 +194,7 @@ document.querySelectorAll(".h9-tweet-player").forEach(function(p){var bar=docume
     document.body.appendChild(img);
     setTimeout(function(){img.remove();},320);
     var colors={"poppin-party":"#ff3c6e","afterglow":"#e1323c","pastel-palettes":"#50c8a0","roselia":"#4650b4","hello-happy-world":"#ffbe00","morfonica":"#3caadc","raise-a-suilen":"#00b4aa","mygo":"#328cdc","ave-mujica":"#a01e32","mugendai-mewtype":"#f078b4","millsage":"#78aa5a","ikka-dumb-rock":"#f08228"};
-    for(var i=0;i<10;i++){
+    for(var i=0;i<(tb.particles?10:0);i++){
       var star=document.createElement("span");
       star.className="h9-click-star";star.setAttribute("aria-hidden","true");
       var ang=(Math.PI*2*i/10)+(Math.random()*.5-.25),dist=26+Math.random()*38;
@@ -217,3 +219,46 @@ document.querySelectorAll(".h9-tweet-player").forEach(function(p){var bar=docume
     });
   }
 })();
+
+/* Comment draft autosave: localStorage per page, save every minute while focused + on blur, restore on revisit, clear on submit. */
+(function(){
+  var ta=document.querySelector('#commentform textarea, form.comment-form textarea, textarea#comment');
+  if(!ta)return;
+  var key='h9-comment-draft:'+(window.h9PostKey||location.pathname);
+  try{var saved=localStorage.getItem(key);if(saved&&!ta.value)ta.value=saved;}catch(e){}
+  var timer=null;
+  function save(){try{if(ta.value)localStorage.setItem(key,ta.value);else localStorage.removeItem(key);}catch(e){}}
+  ta.addEventListener('focus',function(){clearInterval(timer);timer=setInterval(save,60000);});
+  ta.addEventListener('blur',function(){clearInterval(timer);save();});
+  var form=ta.closest('form');
+  if(form)form.addEventListener('submit',function(){try{localStorage.removeItem(key);}catch(e){}});
+})();
+
+/* Sidebar: recent comments before recent posts. */
+document.addEventListener('DOMContentLoaded',function(){
+  var heads=[].slice.call(document.querySelectorAll('.widget h2')).filter(function(h){return h.closest('aside,.sidebar,section');});
+  function find(words){return heads.find(function(h){return words.some(function(w){return h.textContent.indexOf(w)>-1;});});}
+  var c=find(['近期留言','Recent comments','最近のコメント']),p=find(['近期文章','Recent Posts','最近の記事']);
+  if(c&&p&&c.parentElement===p.parentElement){
+    var nodes=[c];var n=c.nextElementSibling;
+    while(n&&n!==p&&n.tagName!=='H2'){nodes.push(n);n=n.nextElementSibling;}
+    nodes.forEach(function(x){p.parentElement.insertBefore(x,p);});
+  }
+});
+/* Sidebar islands: wrap each h2 section. */
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('aside .widget').forEach(function(w){
+    var heads=[].slice.call(w.querySelectorAll(':scope h2'));
+    if(heads.length<2)return;
+    heads.forEach(function(h){
+      var island=document.createElement('div');island.className='h9-island';
+      h.parentNode.insertBefore(island,h);
+      var n=h;
+      while(n&&!(n!==h&&n.tagName==='H2')){var next=n.nextSibling;island.appendChild(n);n=next;}
+    });
+  });
+});
+document.addEventListener('DOMContentLoaded',function(){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('h9-in');io.unobserve(e.target);}});},{threshold:.08});
+  document.querySelectorAll('.h9-island').forEach(function(el){io.observe(el);});
+});
