@@ -91,27 +91,6 @@ add_action('init', function () {
     }
 }, 99);
 
-/* Search abuse guard kept from the original theme. */
-add_filter('request', function ($query_vars) {
-    if (!isset($query_vars['s'])) {
-        return $query_vars;
-    }
-    $s = $query_vars['s'];
-    $blacklist = array('pdfvce', 'goshiken', 'itdumpskr', 'newdumpspdf', '156-215.80',
-        'Fire-Inspector-II', 'union select', 'select', 'insert', 'from', 'where',
-        ' or ', '--', ';', "'", '"', '/*', '*/', '@@', '@', 'char(', 'nchar(',
-        'varchar(', 'alter ', 'cast(', 'exec(', 'fetch', 'set', 'update', 'declare');
-    foreach ($blacklist as $bad) {
-        if (stripos($s, $bad) !== false) {
-            wp_die('Blocked suspicious search term.', 'Blocked', 403);
-        }
-    }
-    if (mb_strlen($s) > 100) {
-        wp_die('Search input rejected (too long).', 'Blocked', 403);
-    }
-    return $query_vars;
-});
-
 /** Small helpers for templates. */
 function h9_lang()
 {
@@ -572,7 +551,7 @@ function h9_post_views($id){ if(function_exists('wpp_get_views')){ $ids=[$id]; i
 function h9_total_views(){ global $wpdb; $t=$wpdb->prefix.'popularpostsdata'; if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$t))){ return (int)$wpdb->get_var("SELECT SUM(pageviews) FROM $t"); } $s=h9_cf_stats(); return $s['views']??0; }
 function h9_visitors_html(){
  $s=h9_cf_stats(); if(!$s) return '';
- return '<div class="h9-visitors">'.h9_text('近 30 天瀏覽','Views (30 days)','過去30日の閲覧').' <strong>'.number_format($s['views']).'</strong> · '.h9_text('近 30 天訪客','Visitors (30 days)','過去30日の訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日訪客','Today','今日').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div style="font-size:.78em;color:var(--ink-soft);opacity:.75;margin-top:4px">'.h9_text('各篇瀏覽為 WordPress Popular Posts 累計（含爬蟲）；全站瀏覽與訪客為 Cloudflare Web Analytics 近 30 天抽樣估計，已扣除只看首頁的流量（多為爬蟲），只計執行 JS 的瀏覽器，每 6 小時更新','Per-post views are WordPress Popular Posts cumulative counts (crawlers included); site views and visitors are Cloudflare Web Analytics 30-day sampled estimates excluding homepage-only traffic (mostly crawlers), JS-capable browsers only, updated every 6 hours','記事別閲覧数は WordPress Popular Posts の累計（クローラー含む）。サイト閲覧数と訪問者は Cloudflare Web Analytics 過去30日のサンプリング推定で、トップページのみのアクセス（多くはクローラー）を除外。JS実行ブラウザのみ、6時間ごとに更新').'</div>'.'</div>';
+ return '<div class="h9-visitors">'.h9_text('近 30 天瀏覽','Views (30 days)','過去30日の閲覧').' <strong>'.number_format($s['views']).'</strong> · '.h9_text('近 30 天不重複訪客','Unique visitors (30 days)','過去30日のユニーク訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日不重複訪客','Unique today','今日のユニーク訪問者').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div style="font-size:.78em;color:var(--ink-soft);opacity:.75;margin-top:4px">'.h9_text('各篇瀏覽為 WordPress Popular Posts 累計（含爬蟲）；全站瀏覽與訪客為 Cloudflare Web Analytics 近 30 天抽樣估計，已扣除只看首頁的流量（多為爬蟲），只計執行 JS 的瀏覽器，每 6 小時更新','Per-post views are WordPress Popular Posts cumulative counts (crawlers included); site views and visitors are Cloudflare Web Analytics 30-day sampled estimates excluding homepage-only traffic (mostly crawlers), JS-capable browsers only, updated every 6 hours','記事別閲覧数は WordPress Popular Posts の累計（クローラー含む）。サイト閲覧数と訪問者は Cloudflare Web Analytics 過去30日のサンプリング推定で、トップページのみのアクセス（多くはクローラー）を除外。JS実行ブラウザのみ、6時間ごとに更新').'</div>'.'</div>';
 }
 add_shortcode('h9_visitors',function(){ return h9_visitors_html(); });
 add_action('wp_footer',function(){ $h=h9_visitors_html(); if($h) echo '<div style="text-align:center;padding:8px">'.$h.'</div>'; });
@@ -687,5 +666,16 @@ add_filter('nav_menu_item_title', function ($title, $item) {
     if (in_array($title, array('文章分類','Categories','カテゴリー'), true)) {
         return '<svg viewBox="0 0 576 512" width="18" height="18" fill="currentColor" aria-label="' . esc_attr($title) . '"><path d="M88.7 223.8L0 375.8 0 96C0 60.7 28.7 32 64 32l117.5 0c17 0 33.3 6.7 45.3 18.7l26.5 26.5c12 12 28.3 18.7 45.3 18.7L416 96c35.3 0 64 28.7 64 64l0 32-336 0c-22.8 0-43.8 12.1-55.3 31.8zm27.6 16.1C122.1 230 132.6 224 144 224l400 0c11.5 0 22 6.1 27.7 16.1s5.7 22.2-.1 32.1l-112 192C453.9 474 443.4 480 432 480L32 480c-11.5 0-22-6.1-27.7-16.1s-5.7-22.2 .1-32.1l112-192z"/></svg>';
     }
+    if (in_array($title, array('關於','About','プロフィール'), true)) {
+        return '<svg viewBox="0 0 576 512" width="20" height="18" fill="currentColor" aria-label="' . esc_attr($title) . '"><path d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l448 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32zm80 256l64 0c44.2 0 80 35.8 80 80c0 8.8-7.2 16-16 16L80 384c-8.8 0-16-7.2-16-16c0-44.2 35.8-80 80-80zm-32-96a64 64 0 1 1 128 0 64 64 0 1 1 -128 0zm256-32l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l128 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-128 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg>';
+    }
     return $title;
 }, 10, 2);
+
+add_filter('paginate_links_output', function ($html) {
+    $l='<svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="vertical-align:-2px"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg>';
+    $r='<svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="vertical-align:-2px"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg>';
+    $e='<svg viewBox="0 0 448 512" width="16" height="16" fill="currentColor" style="vertical-align:-3px"><path d="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 56 0 1 1 0-112z"/></svg>';
+    $html=str_replace(array('←','→','&hellip;','…'),array($l,$r,$e,$e),$html);
+    return $html;
+});
