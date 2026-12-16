@@ -262,3 +262,26 @@ document.addEventListener('DOMContentLoaded',function(){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('h9-in');io.unobserve(e.target);}});},{threshold:.08});
   document.querySelectorAll('.h9-island').forEach(function(el){io.observe(el);});
 });
+
+document.addEventListener('DOMContentLoaded',function(){
+ document.querySelectorAll('.pagination .dots').forEach(function(d){
+  d.style.cursor='pointer';d.title='跳轉頁面';
+  d.addEventListener('click',function(){
+   var links=document.querySelectorAll('.pagination a.page-numbers');
+   var max=1,base=null;
+   links.forEach(function(a){var m=a.href.match(/\/page\/(\d+)/);if(m){max=Math.max(max,+m[1]);base=a.href.replace(/\/page\/\d+\/?/,'/page/%d/');}});
+   var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:9999';
+   ov.innerHTML='<div style="background:var(--paper);color:var(--ink);border-radius:8px;padding:22px;width:min(300px,86vw);box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center"><div style="font-weight:700;margin-bottom:12px">跳轉頁面</div><input type="number" min="1" max="'+max+'" placeholder="1-'+max+'" style="width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--field,var(--paper));color:var(--ink);text-align:center;font-size:16px"><div style="display:flex;gap:10px;margin-top:14px"><button data-a="cancel" style="flex:1;padding:9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer">取消</button><button data-a="go" style="flex:1;padding:9px;border-radius:6px;border:0;background:var(--green,#98CE92);color:#1c2b1a;font-weight:700;cursor:pointer">跳轉</button></div></div>';
+   document.body.appendChild(ov);
+   var inp=ov.querySelector('input');inp.focus();
+   function close(){ov.remove();}
+   function go(){var n=+inp.value;if(n>=1&&n<=max&&base)location.href=base.replace('%d',n);else close();}
+   ov.querySelector('[data-a=go]').onclick=go;
+   ov.querySelector('[data-a=cancel]').onclick=close;
+   ov.addEventListener('click',function(e){if(e.target===ov)close();});
+   inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();if(e.key==='Escape')close();});
+  });
+ });
+});
+
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.h9-island h2').forEach(function(h){var t=h.textContent;var src=/留言|comment|コメント/i.test(t)?'/wp-content/uploads/2026/12/zundamon-pixel.png':/文章|post|記事/i.test(t)?'/wp-content/uploads/2026/12/kiritan-pixel.png':null;if(!src)return;var img=document.createElement('span');img.className='h9-mascot'+(src.includes('kiritan')?' h9-mascot-kiritan':'');h.prepend(img);});});
