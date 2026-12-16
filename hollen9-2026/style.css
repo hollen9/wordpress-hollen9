@@ -3,7 +3,7 @@ Theme Name: Hollen9 2026
 Author: Hollen9
 Author URI: https://hollen9.com/
 Description: A lively editorial theme for blog.hollen9.com, keeping the original green and indigo palette, with light/dark mode and scroll animations.
-Version: 2.2.6
+Version: 2.4.3
 Text Domain: hollen9-2026
 */
 
@@ -202,7 +202,7 @@ html[data-theme="dark"] .cat-chip{color:var(--green)}
 .comment-author{font-weight:700}
 .comment-meta{font-size:13px;color:var(--ink-soft)}
 .comment-form label{display:block;font-weight:600;margin:14px 0 4px}
-.comment-form input[type=text],.comment-form input[type=email],.comment-form input[type=url],
+.comment-form input[type=text],.comment-form input[type=email],.comment-form input[type=url],.comment-form input[type=password],
 .comment-form textarea{width:100%;background:var(--field);border:1.5px solid var(--line);
   border-radius:6px;padding:10px 12px;color:var(--ink);font-family:var(--sans)}
 .comment-form input:focus,.comment-form textarea:focus{outline:2px solid var(--green-deep);outline-offset:1px}
@@ -236,7 +236,7 @@ input[type=submit]:hover{background:var(--green-deep);transform:translateY(-2px)
 .pagination a,.pagination span{background:var(--paper);border:1.5px solid var(--line);
   border-radius:6px;padding:7px 14px;color:var(--ink);font-weight:600;
   transition:transform .15s ease,background .15s ease}
-.pagination a:hover{background:var(--green);text-decoration:none;transform:translateY(-2px)}
+.pagination a:hover,.pagination .dots:hover{background:var(--green);text-decoration:none;transform:translateY(-2px)}
 .pagination .current{background:var(--indigo);color:#eef6e8;border-color:var(--indigo)}
 .page-size{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink-soft)}
 .page-size select{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);
@@ -726,3 +726,30 @@ aside .widget:has(.h9-island){background:none;border:none;box-shadow:none;paddin
 .h9-island.h9-in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.h9-island{opacity:1;transform:none;transition:none}}
 .nav-bar .menu a svg{vertical-align:-3px}
+.pagination .dots{position:relative}
+.pagination .dots::after{content:'跳轉頁面';position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(2px);background:var(--indigo);color:#eef6e8;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+.pagination .dots:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+.comment-form-cookies-consent{display:flex;align-items:center;gap:8px}
+.comment-form-cookies-consent input[type=checkbox]{width:18px;height:18px;accent-color:var(--green-deep,#5a9e52);flex:none;margin:0}
+.comment-form-cookies-consent label{margin:0}
+.comment-notes{background:color-mix(in srgb,var(--green) 16%,transparent);border:1px solid color-mix(in srgb,var(--green) 55%,transparent);border-left:4px solid var(--green-deep,#5a9e52);border-radius:8px;padding:10px 14px;font-size:14px;line-height:1.6}
+.h9-share-comments{display:inline-flex;align-items:center;gap:8px}
+.h9-island h2{display:flex;align-items:center;gap:8px}
+.h9-mascot{width:44px;height:44px;background:url(/wp-content/uploads/2026/12/zunda-kiritan-spritesheet.png) no-repeat;background-size:200% 100%;image-rendering:pixelated;flex:none}
+.h9-mascot-kiritan{background-position:100% 0}
+.h9-mascot{background-image:url(/wp-content/uploads/2026/12/zunda-kiritan-spritesheet3.png);background-size:200% 164%}
+.h9-comment-scene{width:260px;height:258px;margin:8px auto;background:url(/wp-content/uploads/2026/12/zunda-kiritan-spritesheet3.png) no-repeat;background-size:776px 909px;background-position:-516px -404px;image-rendering:pixelated}
+
+.h9-divider{height:72px;margin:24px 0;background:url(/wp-content/uploads/2026/12/zunda-kiritan-spritesheet3.png) no-repeat center bottom;background-size:100% auto;image-rendering:pixelated}
+hr{border:0;height:72px;background:url(/wp-content/uploads/2026/12/zunda-kiritan-spritesheet3.png) no-repeat center bottom;background-size:100% auto;image-rendering:pixelated}
+
+.h9-mascot{width:44px;height:46px;background-size:88px 103px;background-position:0 0}
+.h9-mascot-kiritan{background-position:-44px 0}
+/* nested menu hierarchy: parents bold indigo, children smaller softer with left guide */
+.main-nav .sub-menu>li.menu-item-has-children>a{font-weight:800;color:var(--indigo)}
+.main-nav .sub-menu .sub-menu a{font-size:.92em;font-weight:400;color:var(--ink-soft);padding:5px 10px}
+.main-nav .sub-menu .sub-menu{border-left:2px solid color-mix(in srgb,var(--green) 55%,transparent);margin-left:10px;padding-left:6px}
+@media(max-width:920px){
+.main-nav .sub-menu>li.menu-item-has-children>a{background:color-mix(in srgb,var(--green) 18%,var(--field));border-color:var(--indigo)}
+.main-nav .sub-menu .sub-menu a{box-shadow:none;border-style:dashed;margin-left:14px}
+}
