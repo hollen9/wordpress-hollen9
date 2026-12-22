@@ -285,3 +285,153 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.h9-island h2').forEach(function(h){var t=h.textContent;var src=/留言|comment|コメント/i.test(t)?'/wp-content/uploads/2026/12/zundamon-pixel.png':/文章|post|記事/i.test(t)?'/wp-content/uploads/2026/12/kiritan-pixel.png':null;if(!src)return;var img=document.createElement('span');img.className='h9-mascot'+(src.includes('kiritan')?' h9-mascot-kiritan':'');h.prepend(img);});});
+(function(){
+  var btn=document.getElementById("search-toggle"),panel=document.getElementById("search-panel");
+  if(!btn||!panel)return;
+  btn.addEventListener("click",function(){
+    var open=panel.hidden;
+    panel.hidden=!open;
+    var bar=document.getElementById("nav-bar");if(bar)bar.classList.toggle("search-open",open);
+    if(open&&document.activeElement&&document.activeElement!==btn)document.activeElement.blur();
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    if(open){var i=panel.querySelector("input[type=search]");if(i)i.focus();}
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&!panel.hidden){panel.hidden=true;var bar=document.getElementById("nav-bar");if(bar)bar.classList.remove("search-open");btn.setAttribute("aria-expanded","false");btn.focus();}
+  });
+})();
+document.addEventListener('DOMContentLoaded',function(){
+  if(document.body.classList.contains('home'))return;
+  if(!document.body.classList.contains('single')&&!document.body.classList.contains('page'))return;
+  var islands=[].slice.call(document.querySelectorAll('.sidebar .h9-island'));
+  if(islands.length<2)return;
+  var wrap=document.createElement('div');wrap.className='h9-widget-cols';
+  var left=document.createElement('div'),right=document.createElement('div');
+  wrap.appendChild(left);wrap.appendChild(right);
+  islands[0].parentNode.insertBefore(wrap,islands[0]);
+  islands.forEach(function(el,i){(i%2?right:left).appendChild(el);});
+});
+document.addEventListener('DOMContentLoaded',function(){
+  var content=document.querySelector('body.single .entry-content,body.page:not(.home) .entry-content');
+  if(!content)return;
+  var lang=document.documentElement.lang||'zh';
+  var L=lang.indexOf('ja')===0?{serif:'明朝',sans:'ゴシック'}:lang.indexOf('en')===0?{serif:'Serif',sans:'Sans'}:{serif:'襯線',sans:'無襯線'};
+  var bar=document.createElement('div');bar.className='h9-font-controls';
+  bar.innerHTML='<button type="button" data-font="serif">'+L.serif+'</button><button type="button" data-font="sans">'+L.sans+'</button><button type="button" data-size="s">A-</button><button type="button" data-size="m">A</button><button type="button" data-size="l">A+</button>';
+  content.parentNode.insertBefore(bar,content);
+  function apply(){
+    var f=localStorage.getItem('h9-font')||'sans',s=localStorage.getItem('h9-fontsize')||'m';
+    document.documentElement.dataset.font=f;document.documentElement.dataset.fontsize=s;
+    bar.querySelectorAll('button').forEach(function(b){
+      b.setAttribute('aria-pressed',(b.dataset.font===f||b.dataset.size===s)?'true':'false');
+    });
+  }
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.font)localStorage.setItem('h9-font',b.dataset.font);
+    if(b.dataset.size)localStorage.setItem('h9-fontsize',b.dataset.size);
+    apply();
+  });
+  apply();
+});
+document.addEventListener('DOMContentLoaded',function(){
+  if(document.body.classList.contains('home'))return;
+  if(!document.body.classList.contains('single')&&!document.body.classList.contains('page'))return;
+  var heads=[].slice.call(document.querySelectorAll('.entry-content h2,.entry-content h3'));
+  if(heads.length<3)return;
+  var lang=document.documentElement.lang||'zh';
+  var title=lang.indexOf('ja')===0?'目次':lang.indexOf('en')===0?'Contents':'目錄';
+  var nav=document.createElement('nav');nav.className='h9-toc';
+  nav.innerHTML='<div class="h9-toc-inner"><div class="h9-toc-title">'+title+'</div></div>';
+  var links=[];
+  heads.forEach(function(h,i){
+    if(!h.id)h.id='h9-sec-'+i;
+    var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;
+    if(h.tagName==='H3')a.className='h9-toc-h3';
+    nav.firstChild.appendChild(a);links.push(a);
+  });
+  var main=document.querySelector('.site-main');
+  var cmt=document.getElementById('comments');
+  if(cmt){
+    var ca=document.createElement('a');ca.href='#comments';
+    ca.textContent=lang.indexOf('ja')===0?'コメントへ':lang.indexOf('en')===0?'Comments':'跳到留言';
+    ca.className='h9-toc-comments';
+    nav.firstChild.appendChild(ca);
+  }
+  document.body.appendChild(nav);
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id);});
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px'});
+  heads.forEach(function(h){io.observe(h);});
+});
+document.addEventListener('DOMContentLoaded',function(){
+  var toc=document.querySelector('.h9-toc');if(!toc)return;
+  var art=document.querySelector('article.article');if(!art)return;
+  function upd(){
+    var r=art.getBoundingClientRect();
+    var show=window.innerWidth>=1280&&r.top<160&&r.bottom>200;
+    toc.style.opacity=show?'1':'0';
+    toc.style.pointerEvents=show?'auto':'none';
+  }
+  toc.style.transition='opacity .25s ease';
+  window.addEventListener('scroll',upd,{passive:true});upd();
+});
+document.addEventListener('DOMContentLoaded',function(){
+  var toc=document.querySelector('.h9-toc');if(!toc)return;
+  var lang=document.documentElement.lang||'zh';
+  var label=lang.indexOf('ja')===0?'目次':lang.indexOf('en')===0?'Contents':'目錄';
+  var btn=document.createElement('button');btn.className='h9-toc-fab';btn.type='button';
+  btn.setAttribute('aria-label',label);btn.setAttribute('aria-expanded','false');
+  btn.innerHTML='<svg viewBox="0 0 512 512" width="20" height="20" fill="currentColor" aria-hidden="true"><rect class="h9-bar h9-bar1" x="64" y="96" width="384" height="48" rx="24"/><rect class="h9-bar h9-bar2" x="64" y="232" width="384" height="48" rx="24"/><rect class="h9-bar h9-bar3" x="64" y="368" width="256" height="48" rx="24"/></svg>';
+  document.body.appendChild(btn);
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=toc.classList.toggle('h9-toc-open');
+    btn.classList.toggle('h9-toc-fab-open',open);
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  document.addEventListener('click',function(e){
+    if(toc.classList.contains('h9-toc-open')&&!toc.contains(e.target)){
+      toc.classList.remove('h9-toc-open');btn.classList.remove('h9-toc-fab-open');
+      btn.setAttribute('aria-expanded','false');
+    }
+  });
+  toc.addEventListener('click',function(e){
+    if(e.target.tagName==='A'){toc.classList.remove('h9-toc-open');btn.classList.remove('h9-toc-fab-open');btn.setAttribute('aria-expanded','false');}
+  });
+});
+document.addEventListener('DOMContentLoaded',function(){
+  var btn=document.querySelector('.h9-copy-link');if(!btn)return;
+  var lang=document.documentElement.lang||'zh';
+  var T=lang.indexOf('ja')===0?{t:'リンクをコピー',o:'元のリンクをコピー',s:'短縮URLを生成してコピー',c:'コピー済',f:'生成に失敗しました',r:'貼り付け準備完了！',x:'閉じる'}:
+        lang.indexOf('en')===0?{t:'Copy link',o:'Copy original link',s:'Generate short URL and copy',c:'Copied',f:'Failed to shorten',r:'Ready to paste!',x:'Close'}:
+        {t:'複製連結',o:'複製原連結',s:'產生短網址並複製',c:'已複製',f:'短網址產生失敗',r:'已準備好貼上！',x:'關閉'};
+  var modal=document.createElement('div');modal.className='h9-copy-modal';modal.hidden=true;
+  modal.innerHTML='<div class="h9-copy-box" role="dialog" aria-label="'+T.t+'"><button type="button" class="h9-copy-close" aria-label="'+T.x+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="h9-copy-title">'+T.t+'</div>'+
+    '<button type="button" class="h9-copy-opt" data-act="orig">'+T.o+'</button>'+
+    '<button type="button" class="h9-copy-opt" data-act="short">'+T.s+'</button>'+
+    '<div class="h9-copy-msg"></div></div>';
+  document.body.appendChild(modal);
+  var msg=modal.querySelector('.h9-copy-msg');var closeBtn=modal.querySelector('.h9-copy-close');closeBtn.addEventListener('click',function(){close();});
+  function close(){modal.hidden=true;}
+  btn.addEventListener('click',function(){msg.textContent='';msg.classList.remove('h9-ready');closeBtn.classList.remove('h9-ready');modal.hidden=false;});
+  modal.addEventListener('click',function(e){if(e.target===modal)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  modal.querySelector('[data-act="orig"]').addEventListener('click',function(){
+    navigator.clipboard.writeText(location.href);msg.innerHTML='✓ '+location.href+'<br>'+T.r;msg.classList.add('h9-ready');closeBtn.classList.add('h9-ready');
+  });
+  modal.querySelector('[data-act="short"]').addEventListener('click',function(){
+    var b=this;b.disabled=true;b.classList.remove('h9-done');b.classList.add('h9-loading');msg.textContent='…';
+    fetch('/wp-json/h9/v1/shorten',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:location.href})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      b.disabled=false;b.classList.remove('h9-loading');
+      if(d.short){navigator.clipboard.writeText(d.short);msg.innerHTML='✓ '+d.short+'<br>'+T.r;msg.classList.add('h9-ready');closeBtn.classList.add('h9-ready');}
+      else msg.textContent=T.f;
+    }).catch(function(){b.disabled=false;b.classList.remove('h9-loading');msg.textContent=T.f;});
+  });
+});

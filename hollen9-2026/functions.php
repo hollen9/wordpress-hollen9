@@ -107,74 +107,6 @@ function h9_excerpt($words = 42)
     return wp_trim_words($text, $words, ' …');
 }
 
-/** Bangumi watched list shortcode: [h9_bgm] */
-function h9_bgm_fetch($subject_type, $type)
-{
-    $key = 'h9_bgm5_' . $subject_type . '_' . $type;
-    $cached = get_transient($key);
-    if ($cached !== false) {
-        return $cached;
-    }
-    $items = array();
-    $offset = 0;
-    do {
-        $url = 'https://api.bgm.tv/v0/users/1308667/collections?subject_type=' . $subject_type . '&type=' . $type . '&limit=50&offset=' . $offset;
-        $res = wp_remote_get($url, array('timeout' => 15, 'headers' => array('User-Agent' => 'hollen9/blog (https://blog.hollen9.com)')));
-        if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) {
-            break;
-        }
-        $data = json_decode(wp_remote_retrieve_body($res), true);
-        if (empty($data['data'])) {
-            break;
-        }
-        foreach ($data['data'] as $row) {
-            $s = $row['subject'];
-            $items[] = array(
-                'id' => $row['subject_id'],
-                'name' => !empty($s['name_cn']) ? $s['name_cn'] : $s['name'],
-                'orig' => $s['name'],
-                'img' => isset($s['images']['common']) ? $s['images']['common'] : '',
-                'date' => isset($s['date']) ? substr($s['date'], 0, 4) : '',
-            );
-        }
-        $offset += 50;
-    } while ($offset < (isset($data['total']) ? $data['total'] : 0));
-    if ($items) {
-        set_transient($key, $items, 6 * HOUR_IN_SECONDS);
-    }
-    return $items;
-}
-function h9_bgm_grid($items)
-{
-    $titles_file = get_template_directory() . '/bgm-titles.json';
-    $titles = file_exists($titles_file) ? json_decode(file_get_contents($titles_file), true) : array();
-    $lang = h9_lang();
-    $html = '<div class="h9-bgm-grid">';
-    foreach ($items as $it) {
-        $name = $it['name'];
-        if (!empty($titles[$it['id']][$lang])) {
-            $name = $titles[$it['id']][$lang];
-        } elseif ($lang === 'ja' && !empty($it['orig'])) {
-            $name = $it['orig'];
-        }
-        $html .= '<a class="h9-bgm-item" href="https://bgm.tv/subject/' . esc_attr($it['id']) . '" target="_blank" rel="noopener">'
-            . ($it['img'] ? '<img loading="lazy" src="' . esc_url($it['img']) . '" alt="' . esc_attr($name) . '">' : '')
-            . '<span>' . esc_html($name) . ($it['date'] ? ' <small class="h9-meta">(' . esc_html($it['date']) . ')</small>' : '') . '</span></a>';
-    }
-    return $html . '</div>';
-}
-add_shortcode('h9_bgm', function () {
-    $anime = h9_bgm_fetch(2, 2);
-    $real = h9_bgm_fetch(6, 2);
-    $html = '<h2>' . h9_text('看過的動畫', 'Anime I have watched', '観たアニメ') . ' (' . count($anime) . ')</h2>' . h9_bgm_grid($anime);
-    $html .= '<h2>' . h9_text('看過的真人劇與電影', 'Drama & movies I have watched', '観たドラマ・映画') . ' (' . count($real) . ')</h2>' . h9_bgm_grid($real);
-    $html .= '<p class="h9-bgm-note">' . h9_text(
-        '資料來源：收藏清單與封面來自 <a href="https://bgm.tv/user/1308667" target="_blank" rel="noopener">Bangumi</a>（伺服器端撈公開 API，6 小時快取）；標題依頁面語言向 <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> 查詢（繁中用 zh-TW 台灣譯名、英文用 en-US、日文用 ja-JP／原名），以原名與年份比對，續季條目以本篇譯名加季別補齊；不做簡繁硬轉，避免中國與台灣譯名混淆。',
-        'Source: collection and covers from <a href="https://bgm.tv/user/1308667" target="_blank" rel="noopener">Bangumi</a> (public API fetched server-side, cached 6 hours). Titles come from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> per page language (zh-TW for Traditional Chinese, en-US for English, ja-JP/original for Japanese), matched by original title and year, with season entries built from the base title plus season label. No Simplified-to-Traditional conversion, to avoid mixing Chinese and Taiwanese titles.',
-        '出典：コレクションとカバーは <a href="https://bgm.tv/user/1308667" target="_blank" rel="noopener">Bangumi</a>（公開APIをサーバー側で取得、6時間キャッシュ）。タイトルはページ言語ごとに <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> から取得（繁体字は zh-TW 台湾訳名、英語は en-US、日本語は ja-JP／原題）、原題と年で照合し、続編は本編タイトルにシーズン表記を補完。簡体字から繁体字への機械変換は行わない。'
-    ) . '</p>';
-    return $html;
-});
 add_shortcode('h9_spotify', function ($atts) {
     $id = isset($atts['id']) ? preg_replace('/[^A-Za-z0-9]/', '', $atts['id']) : '';
     if (!$id) {
@@ -679,3 +611,11 @@ add_filter('paginate_links_output', function ($html) {
     $html=str_replace(array('←','→','&hellip;','…'),array($l,$r,$e,$e),$html);
     return $html;
 });
+
+add_action('template_redirect', function () {
+    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($path === 'en/experence-and-capabilities') {
+        wp_redirect(home_url('/en/experience-and-capabilities/'), 301);
+        exit;
+    }
+}, 1);

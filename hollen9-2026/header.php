@@ -55,7 +55,7 @@
       </ul>
       <div class="lang-dropdown">
         <button class="lang-globe" type="button" aria-label="Language" aria-haspopup="true">
-          <span class="lang-icon" aria-hidden="true">文A</span>
+          <svg class="lang-icon" viewBox="0 -960 960 960" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="m476-80 182-480h84L924-80h-84l-43-122H603L560-80h-84ZM160-200l-56-56 202-202q-35-35-63.5-80T190-640h84q20 39 40 68t48 58q33-33 68.5-92.5T484-720H40v-80h280v-80h80v80h280v80H564q-21 72-63 148t-83 116l96 98-30 82-122-125-202 201Zm468-72h144l-72-204-72 204Z"/></svg>
         </button>
         <ul class="lang-menu">
           <?php foreach ($h9_langs as $h9_l) : ?>
@@ -65,7 +65,7 @@
       </div>
       <?php endif; ?>
       <div class="login-dropdown">
-        <button class="login-btn" type="button" aria-haspopup="true"><svg viewBox="0 0 512 512" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg> <?php echo esc_html(is_user_logged_in() ? wp_get_current_user()->display_name : h9_text('登入', 'Log in', 'ログイン')); ?></button>
+        <button class="login-btn" type="button" aria-haspopup="true" aria-label="<?php echo esc_attr(is_user_logged_in() ? wp_get_current_user()->display_name : h9_text('登入', 'Log in', 'ログイン')); ?>"><svg viewBox="0 0 512 512" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M217.9 105.9L340.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L217.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1L32 320c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM352 416l64 0c17.7 0 32-14.3 32-32l0-256c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c53 0 96 43 96 96l0 256c0 53-43 96-96 96l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z"/></svg> <span class="login-label"><?php echo esc_html(is_user_logged_in() ? wp_get_current_user()->display_name : h9_text('登入', 'Log in', 'ログイン')); ?></span></button>
         <ul class="login-menu">
           <?php if (is_user_logged_in()) : ?>
           <li><a href="<?php echo esc_url(admin_url('profile.php')); ?>"><?php echo esc_html(h9_text('個人資料', 'Profile', 'プロフィール')); ?></a></li>
@@ -77,7 +77,11 @@
           <?php endif; ?>
         </ul>
       </div>
+      <button id="search-toggle" type="button" aria-expanded="false" aria-label="<?php echo esc_attr(h9_text('搜尋', 'Search', '検索')); ?>" title="<?php echo esc_attr(h9_text('搜尋', 'Search', '検索')); ?>"><svg class="search-open-icon" viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg><svg class="search-close-icon" viewBox="0 0 512 512" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z"/></svg></button>
       <button id="theme-toggle" type="button" aria-label="<?php echo esc_attr(h9_text('切換亮暗色', 'Toggle light/dark', 'ライト／ダーク切替')); ?>" title="<?php echo esc_attr(h9_text('切換亮暗色', 'Toggle light/dark', 'ライト／ダーク切替')); ?>"><img class="fa-moon" src="/wp-content/themes/hollen9-2026/assets/moon-red.svg?v=3" width="44" height="44" alt=""><svg class="fa-sun" viewBox="0 0 512 512" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M361.5 1.2c5 2.1 8.6 6.6 9.6 11.9L391 121l107.9 19.8c5.3 1 9.8 4.6 11.9 9.6s1.5 10.7-1.6 15.2L446.9 256l62.3 90.3c3.1 4.5 3.7 10.2 1.6 15.2s-6.6 8.6-11.9 9.6L391 391 371.1 498.9c-1 5.3-4.6 9.8-9.6 11.9s-10.7 1.5-15.2-1.6L256 446.9l-90.3 62.3c-4.5 3.1-10.2 3.7-15.2 1.6s-8.6-6.6-9.6-11.9L121 391 13.1 371.1c-5.3-1-9.8-4.6-11.9-9.6s-1.5-10.7 1.6-15.2L65.1 256 2.8 165.7c-3.1-4.5-3.7-10.2-1.6-15.2s6.6-8.6 11.9-9.6L121 121 140.9 13.1c1-5.3 4.6-9.8 9.6-11.9s10.7-1.5 15.2 1.6L256 65.1 346.3 2.8c4.5-3.1 10.2-3.7 15.2-1.6zM160 256a96 96 0 1 1 192 0 96 96 0 1 1 -192 0zm224 0a128 128 0 1 0 -256 0 128 128 0 1 0 256 0z"/></svg></button>
     </div>
+  <div class="search-panel" id="search-panel" hidden>
+    <?php get_search_form(); ?>
+  </div>
 </div>
 <main class="site-main<?php echo is_active_sidebar('sidebar-1') ? '' : ' no-sidebar'; ?>">

@@ -1,4 +1,4 @@
-<article <?php post_class('post-card reveal'); ?>>
+<article <?php post_class('post-card reveal h9-lava-flow'); ?>>
   <?php if (has_post_thumbnail()) : ?>
     <a class="post-thumb" href="<?php the_permalink(); ?>"><?php the_post_thumbnail('large'); ?></a>
   <?php endif; ?>
