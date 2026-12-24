@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php language_attributes(); ?><?php $h9_fest=h9_festival(); if($h9_fest) echo ' data-festival="'.esc_attr($h9_fest).'"'; ?>>
 <head>
 <meta charset="<?php bloginfo('charset'); ?>" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,6 +9,9 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php if($h9_fest): ?><div class="h9-festival-strip"><span><?php
+  if($h9_fest!=='christmas') echo esc_html(h9_festival_year().' · '.h9_text('嵐（日本年度字）· 洋（台灣年度代表字）','嵐 (Japan kanji of the year) · 洋 (Taiwan character of the year)','嵐（日本の今年の漢字）· 洋（台湾の年度代表字）').' · Artemis II');
+?></span></div><?php endif; ?>
 <div id="h9-progress"></div>
 <header class="site-header">
   <img class="h9-hero-img" src="https://blog.hollen9.com/wp-content/uploads/2026/12/banner.jpg" alt="" loading="eager">
