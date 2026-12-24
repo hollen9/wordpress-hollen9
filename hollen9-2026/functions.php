@@ -112,7 +112,7 @@ add_shortcode('h9_spotify', function ($atts) {
     if (!$id) {
         return '';
     }
-    return '<iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/' . esc_attr($id) . '" width="100%" height="152" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify"></iframe>';
+    return '<iframe class="h9-radius12" src="https://open.spotify.com/embed/track/' . esc_attr($id) . '" width="100%" height="152" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Spotify"></iframe>';
 });
 
 /** Steam profile + top played shortcode: [h9_steam] — key from wp-config H9_STEAM_KEY */
@@ -176,7 +176,7 @@ add_shortcode('h9_steam', function () {
     if (empty($data['games'])) {
         return '';
     }
-    $html = '<h2>Steam</h2>' . (!empty($data['bg']) ? '<style>body{background-image:url(' . esc_url($data['bg']) . ')!important;background-size:cover;background-position:center top;background-attachment:fixed;background-repeat:no-repeat}.article,.widget,footer,.h9-quote-box,.post-card,.nav-bar,.comments-area{background:color-mix(in srgb,var(--paper) 72%,transparent)!important;backdrop-filter:blur(1px)}.h9-search{background:color-mix(in srgb,var(--paper) 70%,transparent)!important;backdrop-filter:blur(1px)}.sub-menu,.login-menu{background:color-mix(in srgb,var(--paper) 88%,transparent)!important;backdrop-filter:blur(1px)}@media(max-width:920px){.article,.widget,footer,.h9-quote-box,.post-card,.nav-bar,.comments-area,.h9-search,.sub-menu,.login-menu{backdrop-filter:none!important}body{background-attachment:scroll!important}}</style>' : '') . (!empty($data['bg']) ? '<img src="' . esc_url($data['bg']) . '" alt="" style="width:100%;border-radius:8px;margin-bottom:12px">' : '') . '<div class="h9-steam-profile">';
+    $html = '<h2>Steam</h2>' . (!empty($data['bg']) ? '<style>:root{--h9-steam-bg:url(' . esc_url($data['bg']) . ')}</style><script>document.body.classList.add("h9-steam-bg")</script>' : '') . (!empty($data['bg']) ? '<img src="' . esc_url($data['bg']) . '" alt="" class="h9-steam-banner">' : '') . '<div class="h9-steam-profile">';
     if (!empty($data['avatar'])) {
         $html .= '<a href="' . esc_url($data['url']) . '" target="_blank" rel="noopener"><img class="h9-steam-avatar" src="' . esc_url($data['avatar']) . '" alt="' . esc_attr($data['name']) . '"></a>';
     }
@@ -200,7 +200,7 @@ add_shortcode('h9_steam', function () {
     $html .= '<div class="h9-steam-stats">' . esc_html(implode(' · ', $stats)) . '</div></div></div>';
     $fav = $data['games'][0];
     $html .= '<p>' . h9_text('遊玩最久遊戲：', 'Most-played game: ', '最も長くプレイしたゲーム：')
-        . '<a href="https://store.steampowered.com/app/' . esc_attr($fav['appid']) . '" target="_blank" rel="noopener">' . esc_html($fav['name']) . '</a> <small class="h9-meta"><svg viewBox="0 0 512 512" width="11" height="11" fill="currentColor" style="vertical-align:-1px"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg> ' . $fav['hours'] . '</small></p>';
+        . '<a href="https://store.steampowered.com/app/' . esc_attr($fav['appid']) . '" target="_blank" rel="noopener">' . esc_html($fav['name']) . '</a> <small class="h9-meta"><svg viewBox="0 0 512 512" width="11" height="11" fill="currentColor" class="h9-va-1"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg> ' . $fav['hours'] . '</small></p>';
     if (!empty($data['favorite_appid'])) { $fg=null; foreach($data['games'] as $g) if($g['appid']==$data['favorite_appid']) $fg=$g; if($fg) $html .= '<p>' . h9_text('最愛遊戲：','Favorite game: ','お気に入りゲーム：') . '<a href="https://store.steampowered.com/app/' . esc_attr($fg['appid']) . '" target="_blank" rel="noopener">' . esc_html($fg['name']) . '</a></p>'; }
     if (!empty($data['clan'])) { $gx=wp_remote_get('https://steamcommunity.com/gid/'.$data['clan'].'/memberslistxml/?xml=1'); $gn=$data['clan']; if(!is_wp_error($gx)&&preg_match('/<groupName><!\[CDATA\[(.*?)\]\]>/',wp_remote_retrieve_body($gx),$m))$gn=$m[1]; $html .= '<p>' . h9_text('最愛群組：','Favorite group: ','お気に入りグループ：') . '<a href="https://steamcommunity.com/gid/' . esc_attr($data['clan']) . '" target="_blank" rel="noopener">' . esc_html($gn) . '</a></p>'; }
     $html .= '<h3>' . h9_text('遊玩時數排行', 'Most played', 'プレイ時間ランキング') . '</h3><div class="h9-bgm-grid">';
@@ -208,7 +208,7 @@ add_shortcode('h9_steam', function () {
         $img = 'https://cdn.cloudflare.steamstatic.com/steam/apps/' . $g['appid'] . '/library_600x900.jpg';
         $html .= '<a class="h9-bgm-item" href="https://store.steampowered.com/app/' . esc_attr($g['appid']) . '" target="_blank" rel="noopener">'
             . '<img loading="lazy" src="' . esc_url($img) . '" alt="' . esc_attr($g['name']) . '" onerror="this.onerror=null;this.src=\'https://cdn.cloudflare.steamstatic.com/steam/apps/' . $g['appid'] . '/header.jpg\'">'
-            . '<span>' . '<span class="h9-title">' . esc_html($g['name']) . '</span> <small class="h9-meta"><svg viewBox="0 0 512 512" width="11" height="11" fill="currentColor" style="vertical-align:-1px"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg> ' . $g['hours'] . '</small></span></a>';
+            . '<span>' . '<span class="h9-title">' . esc_html($g['name']) . '</span> <small class="h9-meta"><svg viewBox="0 0 512 512" width="11" height="11" fill="currentColor" class="h9-va-1"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120l0 136c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2 280 120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></svg> ' . $g['hours'] . '</small></span></a>';
     }
     $html .= '</div><p class="h9-bgm-note">' . h9_text(
         '資料來源：Steam Web API（WordPress 伺服器端抓取個人檔案、等級、徽章、好友與遊戲庫，6 小時快取自動更新），排行依總遊玩時數前 24 名。',
@@ -243,9 +243,9 @@ add_filter('widget_display_callback', function ($instance, $widget, $args) {
         echo '<span class="h9-recent-body"><span class="h9-recent-title">' . esc_html(get_the_title()) . '</span>';
         echo '<span class="h9-recent-meta">' . esc_html(get_the_date('Y-m-d'));
         if ($comments > 0) {
-            echo ' · <svg viewBox="0 0 512 512" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z"/></svg> ' . $comments;
+            echo ' · <svg viewBox="0 0 512 512" width="13" height="13" fill="currentColor" aria-hidden="true" class="h9-va-2"><path d="M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z"/></svg> ' . $comments;
         }
-        $h9st=h9_cf_stats(); $h9p=parse_url(get_permalink(),PHP_URL_PATH); if($h9st) echo ' · <svg viewBox="0 0 576 512" width="14" height="14" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"/></svg> '.number_format(h9_post_views(get_the_ID()));
+        $h9st=h9_cf_stats(); $h9p=parse_url(get_permalink(),PHP_URL_PATH); if($h9st) echo ' · <svg viewBox="0 0 576 512" width="14" height="14" fill="currentColor" aria-hidden="true" class="h9-va-2"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"/></svg> '.number_format(h9_post_views(get_the_ID()));
         echo '</span></span></a></li>';
     }
     wp_reset_postdata();
@@ -276,9 +276,9 @@ add_filter('render_block', function ($content, $block) {
         $out .= '<span class="h9-recent-body"><span class="h9-recent-title">' . esc_html(get_the_title()) . '</span>';
         $out .= '<span class="h9-recent-meta">' . esc_html(get_the_date('Y-m-d'));
         if ($comments > 0) {
-            $out .= ' · <svg viewBox="0 0 512 512" width="13" height="13" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z"/></svg> ' . $comments;
+            $out .= ' · <svg viewBox="0 0 512 512" width="13" height="13" fill="currentColor" aria-hidden="true" class="h9-va-2"><path d="M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.7 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c0 0 0 0 0 0l.3-.3c.3-.3 .7-.7 1.3-1.4c1.1-1.2 2.8-3.1 4.9-5.7c4.1-5 9.6-12.4 15.2-21.6c10-16.6 19.5-38.4 21.4-62.9C17.7 326.8 0 285.1 0 240C0 125.1 114.6 32 256 32s256 93.1 256 208z"/></svg> ' . $comments;
         }
-        $h9st=h9_cf_stats(); $h9p=parse_url(get_permalink(),PHP_URL_PATH); if($h9st) $out .= ' · <svg viewBox="0 0 576 512" width="14" height="14" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"/></svg> '.number_format(h9_post_views(get_the_ID()));
+        $h9st=h9_cf_stats(); $h9p=parse_url(get_permalink(),PHP_URL_PATH); if($h9st) $out .= ' · <svg viewBox="0 0 576 512" width="14" height="14" fill="currentColor" aria-hidden="true" class="h9-va-2"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64c0 35.3-28.7 64-64 64c-7.1 0-13.9-1.2-20.3-3.3c-5.5-1.8-11.9 1.6-11.7 7.4c.3 6.9 1.3 13.8 3.2 20.7c13.7 51.2 66.4 81.6 117.6 67.9s81.6-66.4 67.9-117.6c-11.1-41.5-47.8-69.4-88.6-71.1c-5.8-.2-9.2 6.1-7.4 11.7c2.1 6.4 3.3 13.2 3.3 20.3z"/></svg> '.number_format(h9_post_views(get_the_ID()));
         $out .= '</span></span></a></li>';
     }
     wp_reset_postdata();
@@ -321,7 +321,7 @@ add_filter('render_block', function ($content, $block) {
         $ratio = $max > $min ? ((int) $c->count - $min) / ($max - $min) : 0.5;
         $size = round(13 + $ratio * 7, 1); /* 13–20px, readable */
         $weight = $ratio > 0.66 ? 800 : ($ratio > 0.33 ? 700 : 500);
-        $out .= '<a class="h9-cat-chip" style="font-size:' . $size . 'px;font-weight:' . $weight . '" href="'
+        $out .= '<a class="h9-cat-chip" style="--chip-size:' . $size . 'px;--chip-weight:' . $weight . '" href="'
             . esc_url(get_category_link($c)) . '">' . esc_html($c->name)
             . '<span class="h9-cat-count">' . (int) $c->count . '</span></a>';
     }
@@ -388,8 +388,8 @@ add_action('rest_api_init', function () {
 
 function h9_emoji_img($e,$size=20){
  $map=array();
- if($e==='2753') return '<img src="https://blog.hollen9.com/wp-content/uploads/2026/12/fisheye-face.png" width="'.$size.'" height="'.$size.'" style="border-radius:50%;vertical-align:-4px">';
- if(preg_match('/^[0-9a-f]+$/',$e)) return '<img src="https://fonts.gstatic.com/s/e/notoemoji/latest/'.$e.'/512.png" width="'.$size.'" height="'.$size.'" style="vertical-align:-4px" alt="'.esc_attr($e).'">';
+ if($e==='2753') return '<img src="https://blog.hollen9.com/wp-content/uploads/2026/12/fisheye-face.png" width="'.$size.'" height="'.$size.'" class="h9-emoji-round">';
+ if(preg_match('/^[0-9a-f]+$/',$e)) return '<img src="https://fonts.gstatic.com/s/e/notoemoji/latest/'.$e.'/512.png" width="'.$size.'" height="'.$size.'" class="h9-va-4" alt="'.esc_attr($e).'">';
  return esc_html($e);
 }
 function h9_reactions_out($data){
@@ -452,12 +452,12 @@ add_action('wp_head', function(){
  $img=get_the_post_thumbnail_url($post,'large'); if($img) echo '<meta property="og:image" content="'.esc_url($img).'">';
 });
 add_filter('oembed_response_data', function($d){ if(isset($d['author_name'])&&in_array($d['author_name'],['codex-content','muse-content'],true)){$d['author_name']='hollen9';$d['author_url']=home_url('/');} return $d; });
-add_shortcode('h9_youtube', function($a){ $id=esc_attr($a['id']??''); return '<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube.com/embed/'.$id.'" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:8px" allowfullscreen loading="lazy"></iframe></div>'; });
+add_shortcode('h9_youtube', function($a){ $id=esc_attr($a['id']??''); return '<div class="h9-yt-wrap"><iframe src="https://www.youtube.com/embed/'.$id.'" class="h9-yt-frame" allowfullscreen loading="lazy"></iframe></div>'; });
 add_shortcode('h9_gphotos', function($a){
  $url=$a['url']??''; $key='h9_gp_'.md5($url); $imgs=get_transient($key);
  if($imgs===false){ $r=wp_remote_get($url); $imgs=[]; if(!is_wp_error($r)){ preg_match_all('#https://lh3\.googleusercontent\.com/pw/[A-Za-z0-9_\-]+#',wp_remote_retrieve_body($r),$m); $imgs=array_values(array_unique($m[0])); } set_transient($key,$imgs,6*HOUR_IN_SECONDS); }
  if(!$imgs) return '';
- $h='<h3>'.h9_text('我最喜歡的樂團 Ave Mujica 成員照片','My favorite band Ave Mujica — member photos','大好きなバンド Ave Mujica メンバーの写真').'</h3><div class="h9-carousel" style="position:relative;height:min(420px,70vw);overflow:hidden;border-radius:8px;background:#000"><img src="'.esc_url($imgs[0].'=w1200').'" alt="Ave Mujica" style="width:100%;height:100%;object-fit:contain"><div style="position:absolute;bottom:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="h9-car-prev h9-pager-btn"><svg width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></svg></button><button class="h9-car-play h9-pager-btn"><svg width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path d="M48 64C21.5 64 0 85.5 0 112L0 400c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48L48 64zm192 0c-26.5 0-48 21.5-48 48l0 288c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-32 0z"/></svg></button><button class="h9-car-next h9-pager-btn"><svg width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg></button><button class="h9-car-rand h9-pager-btn"><svg viewBox="0 0 512 512" width="14" height="14" fill="currentColor"><path d="M403.8 34.4c12-5 25.7-2.2 34.9 6.9l64 64c6 6 9.4 14.1 9.4 22.6s-3.4 16.6-9.4 22.6l-64 64c-9.2 9.2-22.9 11.9-34.9 6.9s-19.8-16.6-19.8-29.6l0-32-32 0c-10.1 0-19.6 4.7-25.6 12.8L284 229.3 244 176l31.2-41.6C293.3 110.2 321.8 96 352 96l32 0 0-32c0-12.9 7.8-24.6 19.8-29.6zM164 282.7L204 336l-31.2 41.6C154.7 401.8 126.2 416 96 416l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c10.1 0 19.6-4.7 25.6-12.8L164 282.7zm274.6 188c-9.2 9.2-22.9 11.9-34.9 6.9s-19.8-16.6-19.8-29.6l0-32-32 0c-30.2 0-58.7-14.2-76.8-38.4L121.6 172.8c-6-8.1-15.5-12.8-25.6-12.8l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c30.2 0 58.7 14.2 76.8 38.4L326.4 339.2c6 8.1 15.5 12.8 25.6 12.8l32 0 0-32c0-12.9 7.8-24.6 19.8-29.6s25.7-2.2 34.9 6.9l64 64c6 6 9.4 14.1 9.4 22.6s-3.4 16.6-9.4 22.6l-64 64z"/></svg></button><select class="h9-car-sec h9-pager-btn"><option value="2000">2s</option><option value="4000" selected>4s</option><option value="8000">8s</option></select></div><span class="h9-car-info" style="position:absolute;bottom:8px;right:12px;color:#fff"></span></div><script>(function(){var i=0,rand=true,playing=true,timer,imgs='.json_encode(array_map(fn($u)=>$u.'=w1200',$imgs)).',box=document.currentScript.previousElementSibling,el=box.querySelector("img"),info=box.querySelector(".h9-car-info");function show(){el.src=imgs[i];info.textContent=(i+1)+" / "+imgs.length;}function next(){var n;do{n=rand?Math.floor(Math.random()*imgs.length):(i+1)%imgs.length;}while(rand&&n===i&&imgs.length>1);i=n;show();}function start(){clearInterval(timer);if(playing)timer=setInterval(next,+box.querySelector(".h9-car-sec").value);}box.querySelector(".h9-car-prev").onclick=function(){i=(i-1+imgs.length)%imgs.length;show();start();};box.querySelector(".h9-car-next").onclick=function(){next();start();};box.querySelector(".h9-car-play").onclick=function(){playing=!playing;this.querySelector("path").setAttribute("d",playing?"M48 64C21.5 64 0 85.5 0 112L0 400c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48L48 64zm192 0c-26.5 0-48 21.5-48 48l0 288c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-32 0z":"M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80L0 432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z");this.querySelector("svg").setAttribute("viewBox",playing?"0 0 320 512":"0 0 384 512");start();};box.querySelector(".h9-car-rand").onclick=function(){rand=!rand;this.style.opacity=rand?1:.5;};box.querySelector(".h9-car-sec").onchange=start;show();start();})();</script>';
+ $h='<h3>'.h9_text('我最喜歡的樂團 Ave Mujica 成員照片','My favorite band Ave Mujica — member photos','大好きなバンド Ave Mujica メンバーの写真').'</h3><div class="h9-carousel-box h9-carousel"><img src="'.esc_url($imgs[0].'=w1200').'" alt="Ave Mujica" class="h9-carousel-img"><div class="h9-carousel-controls"><button class="h9-car-prev h9-pager-btn"><svg width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></svg></button><button class="h9-car-play h9-pager-btn"><svg width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path d="M48 64C21.5 64 0 85.5 0 112L0 400c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48L48 64zm192 0c-26.5 0-48 21.5-48 48l0 288c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-32 0z"/></svg></button><button class="h9-car-next h9-pager-btn"><svg width="14" height="14" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg></button><button class="h9-car-rand h9-pager-btn"><svg viewBox="0 0 512 512" width="14" height="14" fill="currentColor"><path d="M403.8 34.4c12-5 25.7-2.2 34.9 6.9l64 64c6 6 9.4 14.1 9.4 22.6s-3.4 16.6-9.4 22.6l-64 64c-9.2 9.2-22.9 11.9-34.9 6.9s-19.8-16.6-19.8-29.6l0-32-32 0c-10.1 0-19.6 4.7-25.6 12.8L284 229.3 244 176l31.2-41.6C293.3 110.2 321.8 96 352 96l32 0 0-32c0-12.9 7.8-24.6 19.8-29.6zM164 282.7L204 336l-31.2 41.6C154.7 401.8 126.2 416 96 416l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c10.1 0 19.6-4.7 25.6-12.8L164 282.7zm274.6 188c-9.2 9.2-22.9 11.9-34.9 6.9s-19.8-16.6-19.8-29.6l0-32-32 0c-30.2 0-58.7-14.2-76.8-38.4L121.6 172.8c-6-8.1-15.5-12.8-25.6-12.8l-64 0c-17.7 0-32-14.3-32-32s14.3-32 32-32l64 0c30.2 0 58.7 14.2 76.8 38.4L326.4 339.2c6 8.1 15.5 12.8 25.6 12.8l32 0 0-32c0-12.9 7.8-24.6 19.8-29.6s25.7-2.2 34.9 6.9l64 64c6 6 9.4 14.1 9.4 22.6s-3.4 16.6-9.4 22.6l-64 64z"/></svg></button><select class="h9-car-sec h9-pager-btn"><option value="2000">2s</option><option value="4000" selected>4s</option><option value="8000">8s</option></select></div><span class="h9-carousel-info-pos h9-car-info"></span></div><script>(function(){var i=0,rand=true,playing=true,timer,imgs='.json_encode(array_map(fn($u)=>$u.'=w1200',$imgs)).',box=document.currentScript.previousElementSibling,el=box.querySelector("img"),info=box.querySelector(".h9-car-info");function show(){el.src=imgs[i];info.textContent=(i+1)+" / "+imgs.length;}function next(){var n;do{n=rand?Math.floor(Math.random()*imgs.length):(i+1)%imgs.length;}while(rand&&n===i&&imgs.length>1);i=n;show();}function start(){clearInterval(timer);if(playing)timer=setInterval(next,+box.querySelector(".h9-car-sec").value);}box.querySelector(".h9-car-prev").onclick=function(){i=(i-1+imgs.length)%imgs.length;show();start();};box.querySelector(".h9-car-next").onclick=function(){next();start();};box.querySelector(".h9-car-play").onclick=function(){playing=!playing;this.querySelector("path").setAttribute("d",playing?"M48 64C21.5 64 0 85.5 0 112L0 400c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48L48 64zm192 0c-26.5 0-48 21.5-48 48l0 288c0 26.5 21.5 48 48 48l32 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-32 0z":"M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80L0 432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z");this.querySelector("svg").setAttribute("viewBox",playing?"0 0 320 512":"0 0 384 512");start();};box.querySelector(".h9-car-rand").onclick=function(){rand=!rand;this.style.opacity=rand?1:.5;};box.querySelector(".h9-car-sec").onchange=start;show();start();})();</script>';
  return $h;
 });
 
@@ -483,17 +483,17 @@ function h9_post_views($id){ if(function_exists('wpp_get_views')){ $ids=[$id]; i
 function h9_total_views(){ global $wpdb; $t=$wpdb->prefix.'popularpostsdata'; if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$t))){ return (int)$wpdb->get_var("SELECT SUM(pageviews) FROM $t"); } $s=h9_cf_stats(); return $s['views']??0; }
 function h9_visitors_html(){
  $s=h9_cf_stats(); if(!$s) return '';
- return '<div class="h9-visitors">'.h9_text('近 30 天瀏覽','Views (30 days)','過去30日の閲覧').' <strong>'.number_format($s['views']).'</strong> · '.h9_text('近 30 天不重複訪客','Unique visitors (30 days)','過去30日のユニーク訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日不重複訪客','Unique today','今日のユニーク訪問者').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div style="font-size:.78em;color:var(--ink-soft);opacity:.75;margin-top:4px">'.h9_text('各篇瀏覽為 WordPress Popular Posts 累計（含爬蟲）；全站瀏覽與訪客為 Cloudflare Web Analytics 近 30 天抽樣估計，已扣除只看首頁的流量（多為爬蟲），只計執行 JS 的瀏覽器，每 6 小時更新','Per-post views are WordPress Popular Posts cumulative counts (crawlers included); site views and visitors are Cloudflare Web Analytics 30-day sampled estimates excluding homepage-only traffic (mostly crawlers), JS-capable browsers only, updated every 6 hours','記事別閲覧数は WordPress Popular Posts の累計（クローラー含む）。サイト閲覧数と訪問者は Cloudflare Web Analytics 過去30日のサンプリング推定で、トップページのみのアクセス（多くはクローラー）を除外。JS実行ブラウザのみ、6時間ごとに更新').'</div>'.'</div>';
+ return '<div class="h9-visitors">'.h9_text('近 30 天瀏覽','Views (30 days)','過去30日の閲覧').' <strong>'.number_format($s['views']).'</strong> · '.h9_text('近 30 天不重複訪客','Unique visitors (30 days)','過去30日のユニーク訪問者').' <strong>'.number_format($s['visits']).'</strong> · '.h9_text('今日不重複訪客','Unique today','今日のユニーク訪問者').' <strong>'.number_format($s['today_visits']).'</strong>'.'<div class="h9-visitors-note">'.h9_text('各篇瀏覽為 WordPress Popular Posts 累計（含爬蟲）；全站瀏覽與訪客為 Cloudflare Web Analytics 近 30 天抽樣估計，已扣除只看首頁的流量（多為爬蟲），只計執行 JS 的瀏覽器，每 6 小時更新','Per-post views are WordPress Popular Posts cumulative counts (crawlers included); site views and visitors are Cloudflare Web Analytics 30-day sampled estimates excluding homepage-only traffic (mostly crawlers), JS-capable browsers only, updated every 6 hours','記事別閲覧数は WordPress Popular Posts の累計（クローラー含む）。サイト閲覧数と訪問者は Cloudflare Web Analytics 過去30日のサンプリング推定で、トップページのみのアクセス（多くはクローラー）を除外。JS実行ブラウザのみ、6時間ごとに更新').'</div>'.'</div>';
 }
 add_shortcode('h9_visitors',function(){ return h9_visitors_html(); });
-add_action('wp_footer',function(){ $h=h9_visitors_html(); if($h) echo '<div style="text-align:center;padding:8px">'.$h.'</div>'; });
+add_action('wp_footer',function(){ $h=h9_visitors_html(); if($h) echo '<div class="h9-visitors-footer">'.$h.'</div>'; });
 add_action('wp_dashboard_setup',function(){
  wp_add_dashboard_widget('h9_visitors_widget','Hollen9 訪客統計（三語分開）',function(){
   $s=h9_cf_stats(); if(!$s){ echo '尚無資料'; return; }
   $lang=['zh'=>0,'en'=>0,'ja'=>0,'other'=>0];
   $home=['/','/zh/','/en/','/ja/','/en','/zh','/ja'];
   foreach($s['paths'] as $p=>$n){ if(in_array($p,$home,true)) continue; if(preg_match('#^/(zh|en|ja)(/|$)#',$p,$m)) $lang[$m[1]]+=$n; else $lang['other']+=$n; }
-  echo '<table style="width:100%"><tr><th align="left">語言</th><th align="right">近30天瀏覽（已扣除首頁）</th></tr>';
+  echo '<table class="h9-fullwidth"><tr><th align="left">語言</th><th align="right">近30天瀏覽（已扣除首頁）</th></tr>';
   foreach(['zh'=>'中文','en'=>'English','ja'=>'日本語','other'=>'其他'] as $k=>$label) echo '<tr><td>'.$label.'</td><td align="right">'.number_format($lang[$k]).'</td></tr>';
   echo '<tr><td><strong>總計（公開顯示）</strong></td><td align="right"><strong>'.number_format($s['views']).'</strong></td></tr></table>';
   echo '<p>近30天訪客 '.number_format($s['visits']).' · 今日訪客 '.number_format($s['today_visits']).'（Cloudflare Web Analytics，抽樣估計，已扣除只看首頁的流量）</p>';
@@ -559,7 +559,7 @@ add_filter('render_block', function ($content, $block) {
         if (function_exists('pll_home_url')) $url = str_replace(home_url('/'), pll_home_url($lang), $url);
         $label = date_i18n('F', mktime(0,0,0,$r->m,1));
         $w = round($r->c / $max * 100);
-        $out .= '<a class="h9-tl-item" href="' . esc_url($url) . '"><span class="h9-tl-dot"></span><span class="h9-tl-month">' . esc_html($label) . '</span><span class="h9-tl-bar"><span style="width:' . $w . '%"></span></span><span class="h9-tl-count">' . (int)$r->c . '</span></a>';
+        $out .= '<a class="h9-tl-item" href="' . esc_url($url) . '"><span class="h9-tl-dot"></span><span class="h9-tl-month">' . esc_html($label) . '</span><span class="h9-tl-bar"><span class="h9-tl-fill" style="--tl-w:' . $w . '%"></span></span><span class="h9-tl-count">' . (int)$r->c . '</span></a>';
     }
     return $out . '</div>';
 }, 10, 2);
@@ -605,9 +605,9 @@ add_filter('nav_menu_item_title', function ($title, $item) {
 }, 10, 2);
 
 add_filter('paginate_links_output', function ($html) {
-    $l='<svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="vertical-align:-2px"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg>';
-    $r='<svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" style="vertical-align:-2px"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg>';
-    $e='<svg viewBox="0 0 448 512" width="16" height="16" fill="currentColor" style="vertical-align:-3px"><path d="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 56 0 1 1 0-112z"/></svg>';
+    $l='<svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" class="h9-va-2"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg>';
+    $r='<svg viewBox="0 0 448 512" width="14" height="14" fill="currentColor" class="h9-va-2"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg>';
+    $e='<svg viewBox="0 0 448 512" width="16" height="16" fill="currentColor" class="h9-va-3"><path d="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 56 0 1 1 0-112z"/></svg>';
     $html=str_replace(array('←','→','&hellip;','…'),array($l,$r,$e,$e),$html);
     return $html;
 });
@@ -619,3 +619,26 @@ add_action('template_redirect', function () {
         exit;
     }
 }, 1);
+
+/* Festival theme system 2026-12-23: settings/dates here, visuals in style.css [data-festival] */
+function h9_festival() {
+    $override = apply_filters('h9_festival_override', null);
+    if ($override !== null) return $override;
+    if (isset($_GET['h9_festival']) && current_user_can('manage_options')) {
+        $p = sanitize_key($_GET['h9_festival']);
+        return in_array($p, array('christmas','newyear'), true) ? $p : '';
+    }
+    $tz = new DateTimeZone('Asia/Taipei');
+    $now = new DateTime('now', $tz);
+    $md = $now->format('m-d');
+    if ($md >= '12-18' && $md <= '12-26') return 'christmas';
+    if ($md >= '12-27' || $md <= '01-04') return 'newyear';
+    return '';
+}
+function h9_festival_year() {
+    $tz = new DateTimeZone('Asia/Taipei');
+    $now = new DateTime('now', $tz);
+    return ((int)$now->format('m') === 12) ? (int)$now->format('Y') + 1 : (int)$now->format('Y');
+}
+
+add_action('init', function () { register_post_meta('post', 'h9_thumb_pos', array('show_in_rest' => true, 'single' => true, 'type' => 'string', 'auth_callback' => function () { return current_user_can('edit_posts'); })); });
