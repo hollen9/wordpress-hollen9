@@ -2,7 +2,7 @@
 <section class="comments" id="comments">
 <div class="h9-comment-scene" aria-hidden="true"></div>
   <?php if (have_comments()) : ?>
-    <h2><?php echo esc_html(h9_text('留言', 'Comments', 'コメント')); ?> (<?php echo get_comments_number(); ?>)</h2><div class="h9-comment-scene" aria-hidden="true"></div><a class="h9-submit" href="#respond" style="display:inline-block;text-decoration:none;margin-bottom:12px"><?php echo esc_html(h9_text('寫留言','Write a comment','コメントを書く')); ?></a>
+    <h2><?php echo esc_html(h9_text('留言', 'Comments', 'コメント')); ?> (<?php echo get_comments_number(); ?>)</h2><div class="h9-comment-scene" aria-hidden="true"></div><a class="h9-write-comment h9-submit" href="#respond"><?php echo esc_html(h9_text('寫留言','Write a comment','コメントを書く')); ?></a>
     <ol class="comment-list"><?php wp_list_comments(array('style'=>'ol','avatar_size'=>48,'callback'=>'h9_comment_callback')); ?></ol>
     <?php the_comments_pagination(); ?>
   <?php endif; ?>
